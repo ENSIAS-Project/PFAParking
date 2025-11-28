@@ -1,0 +1,12 @@
+#!/bin/sh
+echo "Running Gradle linter before commit..."
+REPO_ROOT=$(git rev-parse --show-toplevel)
+cd "$REPO_ROOT"/Code || exit 1
+./gradlew spotlessCheck
+status=$?
+if [ $status -ne 0 ]; then
+  echo "Linter failed. run ./gradlew spotlessApply"
+  exit 1
+fi
+echo "✔ Linter passed. Proceeding with commit."
+exit 0
