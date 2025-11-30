@@ -1,6 +1,6 @@
 @startuml
 left to right direction
-' Base package
+
 package "ma.ensias.pfaparking" {
   package "main" {
     class PfaparkingApplication {
@@ -11,7 +11,7 @@ package "ma.ensias.pfaparking" {
   package "model" {
     interface "org.springframework.security.core.userdetails.UserDetails" as UserDetails <<interface>>
     class UserModel {
-      -id: int
+      -id: Integer
       -username: String
       -hashpass: String
     }
@@ -41,8 +41,8 @@ package "ma.ensias.pfaparking" {
 
   package "config" {
     class securityConf {
-      +securityFilterChain(http: HttpSecurity, sessionFilter: SessionFilter): SecurityFilterChain throws Exception
-      +authenticationManager(archivisteService: ArchivisteService, passwordEncoder: PasswordEncoder): AuthenticationManager
+      +securityFilterChain(http: HttpSecurity, sessionFilter: ma.ensias.pfaparking.session.SessionFilter): SecurityFilterChain throws Exception
+      +authenticationManager(userService: ma.ensias.pfaparking.service.UserService, passwordEncoder: PasswordEncoder): AuthenticationManager
       +passwordEncoder(): PasswordEncoder
     }
 
@@ -52,6 +52,20 @@ package "ma.ensias.pfaparking" {
 
     class JPAConf {
     }
+  }
+
+  package "repository" {
+    interface UserRepository {
+    }
+    UserRepository ..> model.UserModel
+  }
+
+  package "service" {
+    class UserService{
+        - userRepo: ma.ensias.pfaparking.repository.UserRepository
+        + (constructor)
+    }
+    UserService --> repository.UserRepository
   }
 
   package "session" {
@@ -66,8 +80,8 @@ package "ma.ensias.pfaparking" {
     class OncePerRequestFilter <<framework>>
     
     class SessionFilter {
-      -final sessionRegistry: SessionRegistry
-      -final userService: UserService
+      -sessionRegistry: SessionRegistry
+      -userService: UserService
       +SessionFilter(sessionRegistry: SessionRegistry, userService: UserService)
       #doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, chain: FilterChain): void throws ServletException, IOException
     }
