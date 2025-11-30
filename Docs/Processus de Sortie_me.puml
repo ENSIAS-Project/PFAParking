@@ -1,0 +1,72 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam activityBackgroundColor #E8F4F8
+skinparam activityBorderColor #1A5276
+skinparam activityStartColor #27AE60
+skinparam activityEndColor #E74C3C
+skinparam activityDiamondBackgroundColor #F39C12
+skinparam activityDiamondBorderColor #D68910
+skinparam noteBorderColor #3498DB
+skinparam noteBackgroundColor #EBF5FB
+skinparam ArrowColor #2C3E50
+
+title <size:18><b>Diagramme d'Activité - Processus de Sortie</b></size>\n<size:14>Système de Gestion de Parking</size>
+
+start
+
+repeat
+  
+ 
+  
+  if (Conducteur souhaite sortir ?) then (oui)
+    
+    :<b>[Conducteur]</b> Se diriger vers la sortie;
+    
+    :<b>[Conducteur]</b> Scanner le QR Code
+    au terminal de sortie;
+    
+    :<b>[Système]</b> Valider la sortie;
+    
+    :<b>[Système]</b> Enregistrer l'heure de sortie;
+    
+    
+    
+    :<b>[Système]</b> Changer le statut de la place
+    (OCCUPÉE → LIBRE);
+    
+    :<b>[Système]</b> Ouvrir la barrière de sortie;
+    
+    :<b>[Système]</b> Mettre à jour les statistiques
+    (temps moyen, occupation, etc.);
+    
+    :<b>[Système]</b> Archiver les données
+    de stationnement;
+    
+    note right
+      <b>Données enregistrées :</b>
+      • Durée de stationnement
+      • Heure d'entrée/sortie
+      • Véhicule concerné
+      • Place utilisée
+      • Statistiques mises à jour
+    end note
+    
+    :<b>[Conducteur]</b> Quitter le parking;
+    
+    if (Nouvelle utilisation prévue ?) then (oui)
+      :<b>[Conducteur]</b> Effectuer une nouvelle réservation;
+    else (non)
+      :Fin d'utilisation pour aujourd'hui;
+    endif
+    
+  else (non)
+    :<b>[Conducteur]</b> Rester stationné;
+  endif
+  
+repeat while (Fin de la journée de travail ?) is (non)
+
+stop
+
+footer <size:10>Module Sortie - Système de Gestion de Parking</size>
+
+@enduml

@@ -1,0 +1,122 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam activityBackgroundColor #E8F4F8
+skinparam activityBorderColor #1A5276
+skinparam activityStartColor #27AE60
+skinparam activityEndColor #E74C3C
+skinparam activityDiamondBackgroundColor #F39C12
+skinparam activityDiamondBorderColor #D68910
+skinparam noteBorderColor #3498DB
+skinparam noteBackgroundColor #EBF5FB
+skinparam ArrowColor #2C3E50
+
+title <size:18><b>Diagramme d'Activité - Contrôle Nocturne Automatique</b></size>\n<size:14>⏰ Déclenchement à 22h00</size>
+
+start
+
+note right
+  <b>Déclenchement automatique</b>
+  Heure programmée : 22h00
+  Fréquence : Quotidienne
+end note
+
+:<b>[Système]</b> Déclencher le processus
+de contrôle nocturne à 22h00;
+
+:<b>[Système]</b> Récupérer la liste complète
+des véhicules de service de l'entreprise;
+
+:<b>[Système]</b> Récupérer l'état actuel
+de tous les parkings;
+
+:<b>[Système]</b> Vérifier la présence
+de chaque véhicule dans les parkings;
+
+fork
+  :<b>[Système]</b> Identifier les véhicules
+  PRÉSENTS dans les parkings;
+  
+  :<b>[Système]</b> Comptabiliser le nombre
+  de véhicules conformes;
+  
+fork again
+  :<b>[Système]</b> Identifier les véhicules
+  ABSENTS des parkings;
+  
+  :<b>[Système]</b> Créer la liste
+  des véhicules manquants;
+  
+  :<b>[Système]</b> Identifier les conducteurs
+  responsables;
+  
+end fork
+
+if (Tous les véhicules présents ?) then (oui)
+  
+ 
+  
+  note right
+    <b>✓ Contrôle Conforme</b>
+    Tous les véhicules de service
+    sont dans les parkings
+    Aucune action requise
+  end note
+  
+else (non - véhicules absents)
+  
+  :<b>[Système]</b> Générer la liste détaillée
+  des véhicules absents avec informations
+  (immatriculation, conducteur, type);
+  
+  :<b>[Système]</b> Créer des alertes
+  de sécurité/conformité;
+  
+  fork
+    :<b>[Système]</b> Envoyer notification EMAIL
+    aux responsables de flotte;
+    
+  fork again
+    :<b>[Système]</b> Envoyer notification SMS
+    aux gestionnaires;
+    
+  fork again
+    :<b>[Système]</b> Envoyer notification PUSH
+    sur l'application mobile des managers;
+    
+  fork again
+    :<b>[Système]</b> Contacter les conducteurs
+    des véhicules absents;
+    
+  end fork
+  
+  :<b>[Système]</b> Enregistrer l'incident
+  de non-conformité;
+  
+  :<b>[Système]</b> Générer le rapport
+  d'anomalie détaillé;
+  
+  :<b>[Système]</b> Augmenter le compteur
+  d'incidents pour suivi;
+  
+  note right
+    <b>⚠ Alerte de Non-Conformité</b>
+    Véhicules manquants détectés
+    Actions requises :
+    • Investigation
+    • Justification
+    • Mesures correctives
+  end note
+  
+endif
+
+:<b>[Système]</b> Mettre à jour le dashboard
+avec les résultats du contrôle nocturne;
+
+:<b>[Système]</b> Enregistrer l'historique
+du contrôle nocturne;
+
+stop
+
+footer <size:10>Module Contrôle Nocturne - Système de Gestion de Parking</size>
+
+@enduml

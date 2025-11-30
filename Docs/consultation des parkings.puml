@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam activityBackgroundColor #E8F4F8
+skinparam activityBorderColor #1A5276
+skinparam activityStartColor #27AE60
+skinparam activityEndColor #E74C3C
+skinparam activityDiamondBackgroundColor #F39C12
+skinparam activityDiamondBorderColor #D68910
+skinparam noteBorderColor #3498DB
+skinparam noteBackgroundColor #EBF5FB
+skinparam ArrowColor #2C3E50
+
+title <size:18><b>Diagramme d'Activité - Consultation des Parkings</b></size>\n<size:14>Système de Gestion de Parking</size>
+
+start
+
+:<b>[Conducteur]</b> Consulter les parkings disponibles;
+
+:<b>[Conducteur]</b> Choisir le parking désiré;
+repeat
+:<b>[Système]</b> Vérifier la disponibilité des places;
+
+if (Places disponibles ?) then (oui)
+  
+  :reserver;
+  
+  stop
+  
+else (non - parking complet)
+  
+  :<b>[Système]</b> Afficher message
+  "Parking complet - Aucune place disponible";
+  
+  note right
+    <b>Alternatives proposées :</b>
+    • Autres parkings disponibles
+    • Places dans une catégorie similaire
+    • Temps d'attente estimé
+    • Notification quand place disponible
+  end note
+  
+  if (Conducteur accepte une alternative ?) then (oui)
+    
+    :<b>[Conducteur]</b> Sélectionner le parking
+    ou la catégorie alternative;
+
+  else (non)
+    
+    :<b>[Conducteur]</b> Annuler la demande;
+    
+    stop
+    
+  endif
+  
+endif
+
+footer <size:10>Module Consultation - Système de Gestion de Parking</size>
+
+@enduml

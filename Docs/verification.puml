@@ -1,0 +1,74 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam activityBackgroundColor #E8F4F8
+skinparam activityBorderColor #1A5276
+skinparam activityStartColor #27AE60
+skinparam activityEndColor #E74C3C
+skinparam activityDiamondBackgroundColor #F39C12
+skinparam activityDiamondBorderColor #D68910
+skinparam noteBorderColor #3498DB
+skinparam noteBackgroundColor #EBF5FB
+skinparam ArrowColor #2C3E50
+
+title <size:18><b>Diagramme d'Activité - Validation QR Code et Entrée (cas de reservation anticipee)</b></size>\n<size:14>Système de Gestion de Parking</size>
+
+start
+
+:<b>[Système]</b> Recevoir le scan du QR Code;
+
+:<b>[Système]</b> Valider le QR Code
+(vérifier la signature et l'intégrité);
+
+if (QR Code valide ?) then (oui)
+  
+  if (reservation valide ?) then (oui)
+    
+    :<b>[Système]</b> passer de reserver vers occupée;
+    
+    :<b>[Système]</b> Ouvrir la barrière d'accès;
+    fork
+    
+    :<b>[Système]</b> Enregistrer l'heure d'entrée;
+    
+    
+    :<b>[Système]</b> Mettre à jour le dashboard
+    en temps réel;
+    
+    fork again
+    
+    :<b>[Conducteur]</b> Entrer dans le parking;
+    
+    :<b>[Conducteur]</b> Stationner le véhicule
+    à la place assignée;
+    
+    end fork
+    
+    stop
+    
+  else (non - délai dépassé)
+    
+    :<b>[Système]</b> Refuser l'accès;
+    
+    :<b>[Conducteur]</b> Recevoir message "ticket expiré";
+  
+
+    stop
+    
+  endif
+  
+else (non - QR Code invalide)
+  
+  :<b>[Système]</b> Refuser l'accès;
+  
+  :<b>[Système]</b> Enregistrer la tentative
+  d'accès non autorisée;
+
+  :<b>[Conducteur]</b> Recevoir message "ticket invalide";
+  
+  stop
+  
+endif
+
+footer <size:10>Module Validation QR Code - Système de Gestion de Parking</size>
+
+@enduml

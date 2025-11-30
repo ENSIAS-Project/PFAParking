@@ -1,0 +1,48 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam activityBackgroundColor #E8F4F8
+skinparam activityBorderColor #1A5276
+skinparam activityStartColor #27AE60
+skinparam activityEndColor #E74C3C
+skinparam activityDiamondBackgroundColor #F39C12
+skinparam activityDiamondBorderColor #D68910
+skinparam noteBorderColor #3498DB
+skinparam noteBackgroundColor #EBF5FB
+skinparam ArrowColor #2C3E50
+
+title <size:18><b>Diagramme d'Activité - Authentification</b></size>\n<size:14>Système de Gestion de Parking</size>
+
+start
+
+:<b>[Conducteur]</b> Ouvrir l'application mobile;
+
+:<b>[Conducteur]</b> S'authentifier
+(Login/Mot de passe);
+
+:<b>[Système]</b> Vérifier les identifiants;
+
+if (Authentification réussie ?) then (oui)
+  
+  :Accès autorisé à l'application;
+  
+  stop
+  
+else (non - échec authentification)
+  
+  :<b>[Système]</b> Afficher erreur d'authentification;
+  
+  :<b>[Système]</b> Enregistrer la tentative échouée;
+  
+  note right
+    <b>Authentification échouée</b>
+    Identifiants incorrects
+    Veuillez réessayer
+  end note
+  
+  stop
+  
+endif
+
+footer <size:10>Module Authentification - Système de Gestion de Parking</size>
+
+@enduml

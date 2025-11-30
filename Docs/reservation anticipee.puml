@@ -1,0 +1,72 @@
+@startuml
+skinparam backgroundColor #FEFEFE
+skinparam activityBackgroundColor #E8F4F8
+skinparam activityBorderColor #1A5276
+skinparam activityStartColor #27AE60
+skinparam activityEndColor #E74C3C
+skinparam activityDiamondBackgroundColor #F39C12
+skinparam activityDiamondBorderColor #D68910
+skinparam noteBorderColor #3498DB
+skinparam noteBackgroundColor #EBF5FB
+skinparam ArrowColor #2C3E50
+
+title <size:18><b>Diagramme d'Activité - Réservation Anticipée</b></size>\n<size:14>Système de Gestion de Parking</size>
+
+start
+
+:<b>[Système]</b> Créer la réservation;
+
+:<b>[Système]</b> Générer ticket;
+
+:<b>[Système]</b> Démarrer le timer de 5 minutes;
+
+:<b>[Système]</b> Marquer la place comme "RÉSERVÉE";
+
+
+:<b>[Conducteur]</b> Recevoir la confirmation
+et le ticket;
+
+:<b>[Conducteur]</b> Se diriger vers le parking;
+
+fork
+  :<b>[Système]</b> Surveiller le timer en temps réel;
+  
+  repeat
+    :Vérifier le temps écoulé;
+    
+    if (5 minutes dépassées ?) then (oui)
+      :<b>[Système]</b> annuler
+      la réservation;
+      
+      :<b>[Système]</b> Libérer la place
+      (RÉSERVÉE → LIBRE);
+      
+      
+      :<b>[Système]</b> Enregistrer l'annulation
+      dans l'historique;
+      
+      stop 
+      
+      
+    else (non)
+      :Continuer la surveillance;
+    endif
+    
+  repeat while (Conducteur arrivé ?) is (non)
+  
+fork again
+  
+  :<b>[Conducteur]</b> Arriver au parking;
+  
+  :<b>[Conducteur]</b> Scanner le QR Code
+  au terminal d'entrée;
+  
+end fork
+
+:Passer à la validation du QR Code;
+
+stop
+
+footer <size:10>Module Réservation Anticipée - Système de Gestion de Parking</size>
+
+@enduml
