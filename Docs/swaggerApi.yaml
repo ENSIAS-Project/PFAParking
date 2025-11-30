@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: Example API
+  version: "1.0.0"
+  description: Generic Swagger / OpenAPI documentation for auth endpoints
+servers:
+  # - url: https://localho
+  #   description: Production server
+  - url: http://localhost:8080
+    description: Local development
+
+tags:
+  - name: auth
+    description: Authentication endpoints
+  - name: user-management
+    description: User management endpoints
+
+paths:
+  /api/v1/login:
+    post:
+      tags:
+        - auth
+      summary: Login with username and password (no authentication required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Successful authentication, returns user info and token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Unauthorized - invalid credentials
+  /api/v1/logout:
+    get:
+      tags:
+        - auth
+      summary: Logout current user (requires authentication)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successfully logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+        "401":
+          description: Unauthorized - missing or invalid token
+#=== USER MANAGMENT ===#
+  /api/v1/user/change:
+    post:
+      tags:
+        - user-management
+      summary: Change the current user's password (requires authentication)
+      security:
+        - bearerAuth: []
+      # requestBody:
+      #   required: true
+      #   content:
+      #     application/json:
+      #       schema:
+      #         $ref: "#/components/schemas/ChangePasswordRequest"
+      responses:
+        "200":
+          description: Password changed successfully
+        "400":
+          description: Bad Request - validation failed
+        "401":
+          description: Unauthorized - missing or invalid token
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: token
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: "jdoe"
+        password:
+          type: string
+          format: password
+          example: "s3cr3t"
+    LoginResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "0039"
+        name:
+          type: string
+          example: "John"
+        fname:
+          type: string
+          example: "Doe"
+        role:
+          type: integer
+          example: 1
+        token:
+          type: string
+          description: token to be used for authenticated requests
+          example: "tetrciOiXXCD597082XXsInR5cCI6IkpXVCJ9..."
+
+    # ChangePasswordRequest:
+    #   type: object
+    #   required:
+    #     - newPassword
+    #   properties:
+    #     newPassword:
+    #       type: string
+    #       format: password
+    #       example: "newPass456"
