@@ -1,12 +1,21 @@
+
 plugins {
 	java
 	id("org.springframework.boot") version "4.0.0"
 	id("io.spring.dependency-management") version "1.1.7"
+	id("com.diffplug.spotless")
 }
 
 group = "ma.ensias"
 version = "0.0.1"
 description = "parking manager"
+
+spotless {
+    java {
+    	eclipse() // uses .editorconfig
+        target("src/main/java/**/*.java", "src/test/java/**/*.java")
+        }
+    }
 
 java {
 	toolchain {

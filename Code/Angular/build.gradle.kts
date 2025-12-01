@@ -3,8 +3,27 @@ import com.github.gradle.node.task.NodeTask
 
 plugins {
 	id("com.github.node-gradle.node") version "7.0.2"
+    id("com.diffplug.spotless")
 }
 
+spotless {
+    format("typescript") {
+        prettier()
+        target("src/**/*.ts", "src/**/*.tsx")
+        }
+    format("html") {
+        target("src/**/*.html")
+        prettier()
+    }
+    format("css") {
+        target("src/**/*.css", "src/**/*.scss")
+        prettier()
+    }
+    format("json") {
+        target("src/**/*.json")
+        prettier()
+    }
+}
 
 node {
     version.set("24.11.1")
