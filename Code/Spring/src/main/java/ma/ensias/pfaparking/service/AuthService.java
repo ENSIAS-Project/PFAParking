@@ -21,8 +21,8 @@ public class AuthService {
 	}
 
 	public loginReplyDto login(loginRequestDto ld) {
-		manager.authenticate(new UsernamePasswordAuthenticationToken(ld.getLogin(), ld.getPassword()));
-		final String sessionId = sessionRegistry.registerSession(ld.getLogin());
+		manager.authenticate(new UsernamePasswordAuthenticationToken(ld.getUsername(), ld.getPassword()));
+		final String sessionId = sessionRegistry.registerSession(ld.getUsername());
 		loginReplyDto response = new loginReplyDto();
 		response.setToken(sessionId);
 		return response;

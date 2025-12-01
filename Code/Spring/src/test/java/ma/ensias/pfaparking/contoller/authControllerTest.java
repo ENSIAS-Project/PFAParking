@@ -45,7 +45,7 @@ public class authControllerTest {
 	@Test
 	public void login_should_return_200() {
 		loginRequestDto req = new loginRequestDto();
-		req.setLogin(TEST_USERNAME);
+		req.setUsername(TEST_USERNAME);
 		req.setPassword(TEST_PASSWORD);
 		ResponseEntity<loginReplyDto> resp = restTemplate.postForEntity("/api/v1/login", req, loginReplyDto.class);
 		assertEquals(HttpStatus.OK, resp.getStatusCode());
@@ -58,7 +58,7 @@ public class authControllerTest {
 	@Test
 	public void bad_credentials_should_return_401() {
 		loginRequestDto req = new loginRequestDto();
-		req.setLogin("basCredentials");
+		req.setUsername("basCredentials");
 		req.setPassword("baad_Very_Baad_Easter_Egg_from_Anas");
 		ResponseEntity<Object> resp = restTemplate.postForEntity("/api/v1/login", req, Object.class);
 		assertEquals(HttpStatus.UNAUTHORIZED, resp.getStatusCode());

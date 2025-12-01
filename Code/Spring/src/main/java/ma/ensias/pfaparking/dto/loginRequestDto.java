@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class loginRequestDto {
-	private String login;
+	private String username;
 	private String password;
 }
