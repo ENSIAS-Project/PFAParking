@@ -60,12 +60,12 @@ paths:
       summary: Change the current user's password (requires authentication)
       security:
         - bearerAuth: []
-      # requestBody:
-      #   required: true
-      #   content:
-      #     application/json:
-      #       schema:
-      #         $ref: "#/components/schemas/ChangePasswordRequest"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
       responses:
         "200":
           description: Password changed successfully
@@ -115,12 +115,12 @@ components:
           description: token to be used for authenticated requests
           example: "tetrciOiXXCD597082XXsInR5cCI6IkpXVCJ9..."
 
-    # ChangePasswordRequest:
-    #   type: object
-    #   required:
-    #     - newPassword
-    #   properties:
-    #     newPassword:
-    #       type: string
-    #       format: password
-    #       example: "newPass456"
+    ChangePasswordRequest:
+      type: object
+      required:
+        - newPassword
+      properties:
+        newPassword:
+          type: string
+          format: password
+          example: "newPass456"
