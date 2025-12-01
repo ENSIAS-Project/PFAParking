@@ -40,19 +40,13 @@ public class securityConf {
 					httpSecurityExceptionHandlingConfigurer
 							.authenticationEntryPoint((request, response, authException) -> {
 								response.sendError(HttpServletResponse.SC_UNAUTHORIZED, authException.getMessage());
-							});
-				}) // for every auth exception send a 401 http code so angular will launch login
-					// procedure again
-					// .formLogin(withDefaults() <== never uncomment this
-				.authorizeHttpRequests((auth) -> auth.requestMatchers("/api/v1/**").authenticated() // allow access to
-																									// api if its
-																									// authenticated
-						// .requestMatchers("/api/v1/**").permitAll() //TODO: remove it in production
-						.requestMatchers("/**").permitAll() // allow access to SPA Angular App
-				).addFilterBefore(sessionFilter, UsernamePasswordAuthenticationFilter.class) // adding a filter to
-																								// spring
-																								// security filterchain
-		;
+							}); // 401 in order for angular to relaunch login procedure
+				})
+				.authorizeHttpRequests((auth) -> auth.requestMatchers("/api/v1/login").permitAll()
+						.requestMatchers("/api/v1/**").authenticated().requestMatchers("/**").permitAll())
+				.addFilterBefore(sessionFilter, UsernamePasswordAuthenticationFilter.class); // adding a filter to
+																								// spring security
+																								// filterchain
 		return http.build();
 	}
 
