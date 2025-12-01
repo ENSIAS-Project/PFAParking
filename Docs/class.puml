@@ -1,0 +1,91 @@
+@startuml
+left to right direction
+' Base package
+package "ma.ensias.pfaparking" {
+  package "main" {
+    class PfaparkingApplication {
+      +main(args: String[]): void
+    }
+  }
+
+  package "model" {
+    interface "org.springframework.security.core.userdetails.UserDetails" as UserDetails <<interface>>
+    class UserModel {
+      -id: int
+      -username: String
+      -hashpass: String
+    }
+    UserModel ..|> UserDetails
+  }
+
+  package "dto" {
+    class loginRequestDto {
+      -login: String
+      -password: String
+    }
+
+    class loginReplyDto {
+      -id: int
+      -name: String
+      -role: ma.ensias.pfaparking.enums.Role
+      -token: String
+    }
+  }
+
+  package "enums" {
+    enum Role {
+      USER
+      ADMIN
+    }
+  }
+
+  package "config" {
+    class securityConf {
+      +securityFilterChain(http: HttpSecurity, sessionFilter: SessionFilter): SecurityFilterChain throws Exception
+      +authenticationManager(archivisteService: ArchivisteService, passwordEncoder: PasswordEncoder): AuthenticationManager
+      +passwordEncoder(): PasswordEncoder
+    }
+
+    class SPAForwarder {
+      +redirect(path: String): void
+    }
+
+    class JPAConf {
+    }
+  }
+
+  package "session" {
+    class SessionRegistry {
+    - {static} Map<String, String> sessions
+    + registerSession(username: String): String
+    + removeSession(sessionId: String)
+    + getUsernameforSession(sessionId: String): String
+    - generateSessionId(): String
+    }
+
+    class OncePerRequestFilter <<framework>>
+    
+    class SessionFilter {
+      -final sessionRegistry: SessionRegistry
+      -final userService: UserService
+      +SessionFilter(sessionRegistry: SessionRegistry, userService: UserService)
+      #doFilterInternal(request: HttpServletRequest, response: HttpServletResponse, chain: FilterChain): void throws ServletException, IOException
+    }
+    SessionFilter --|> OncePerRequestFilter
+  }
+
+  package "controller"{
+    class loginController{
+        - final manager: AuthenticationManager
+        +login(loginRequestDto loginRequest): ResponseEntity<loginReplyDto>
+        +logout(): ResponseEntity<Void>
+    }
+  }
+
+  package "service"{
+    class UserService{
+        - final userRepo: userRepo
+    }
+  }
+}
+@enduml
