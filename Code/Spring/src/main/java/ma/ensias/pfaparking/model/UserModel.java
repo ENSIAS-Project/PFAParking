@@ -31,11 +31,17 @@ public class UserModel implements UserDetails {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
-	@Column(name = "User_Id")	
+	@Column(name = "User_Id")
 	private Integer id;
 
 	@Column
 	private String username;
+
+	@Column
+	private String name;
+
+	@Column
+	private String fname;
 
 	@Column
 	@JsonIgnore
@@ -44,12 +50,13 @@ public class UserModel implements UserDetails {
 	@Enumerated(EnumType.ORDINAL)
 	private Role role;
 
+	// @anasElb : those ovverides needed for UserDetails
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		if (role == null) {
 			return java.util.Collections.emptyList();
 		}
-		return java.util.Collections.singletonList((GrantedAuthority) () -> "ROLE_" + role.toString());
+		return java.util.Collections.singletonList((GrantedAuthority) () -> Role.fromRole(role));
 	}
 
 	@Override

@@ -2,11 +2,13 @@ package ma.ensias.pfaparking.service;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import ma.ensias.pfaparking.dto.loginReplyDto;
 import ma.ensias.pfaparking.dto.loginRequestDto;
 import ma.ensias.pfaparking.enums.Role;
+import ma.ensias.pfaparking.model.UserModel;
 import ma.ensias.pfaparking.session.SessionRegistry;
 
 @Service
@@ -22,12 +24,16 @@ public class AuthService {
 	}
 
 	public loginReplyDto login(loginRequestDto ld) {
-		manager.authenticate(new UsernamePasswordAuthenticationToken(ld.getUsername(), ld.getPassword()));
-		final String sessionId = sessionRegistry.registerSession(ld.getUsername());
 		loginReplyDto response = new loginReplyDto();
+		Authentication authentication = manager
+				.authenticate(new UsernamePasswordAuthenticationToken(ld.getUsername(), ld.getPassword()));
+		final String sessionId = sessionRegistry.registerSession(ld.getUsername());
 		response.setToken(sessionId);
-		//TODO : @anasElb fetch user details
-		response.setRole(Role.USER);
+		UserModel user = (UserModel) authentication.getPrincipal();
+		response.setFname(user.getFname());
+		response.setName(user.getName());
+		response.setId(user.getId());
+		response.setRole(user.getRole());
 		return response;
 	}
 

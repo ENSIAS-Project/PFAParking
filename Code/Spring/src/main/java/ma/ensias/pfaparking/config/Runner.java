@@ -25,7 +25,7 @@ public class Runner implements CommandLineRunner {
 
 	@Override
 	public void run(String... args) throws Exception {
-		UserModel dummy = new UserModel(null, "easter", passwordEncoder.encode("egg"), Role.USER);
+		UserModel dummy = new UserModel(null, "easter", "name", "fname", passwordEncoder.encode("egg"), Role.USER);
 		userRepository.save(dummy);
 		log.info("DUMMY USER ADDED");
 	}
