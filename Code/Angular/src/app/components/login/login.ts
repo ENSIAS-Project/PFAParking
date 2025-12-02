@@ -20,7 +20,7 @@ export class Login {
   onSubmit(form: NgForm) {
     if (form.valid) {
       let credentials = new LoginRequestDto(this.username, this.password);
-      this.authService.login(credentials, "/", this.onSucess, this.onError);
+      this.authService.login(credentials, this.onSucess, this.onError);
     } else {
     }
   }

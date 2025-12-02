@@ -3,6 +3,7 @@ import { HttpClient } from "@angular/common/http";
 import { Router } from "@angular/router";
 import { LoginReplyDto } from "../dto/login-dto/login-reply-dto";
 import { LoginRequestDto } from "../dto/login-dto/login-request-dto";
+import { Roles } from "../roles/roles";
 
 @Injectable({
   providedIn: "root",
@@ -10,6 +11,9 @@ import { LoginRequestDto } from "../dto/login-dto/login-request-dto";
 export class AuthService {
   private LOGOUTURL = "/api/v1/logout";
   private LOGINURL = "/api/v1/login";
+  private LOGINURL_FRONTEND = "/login";
+  private ADMINURL = "/admin/dashboard";
+  private USERURL = "/user";
   private TOKENNAME: string = "ANASELB";
   private sessionId: string = "";
   private router: Router = inject(Router);
@@ -39,7 +43,6 @@ export class AuthService {
 
   login(
     credentials: LoginRequestDto,
-    route: string,
     onSucess: () => void,
     onError: () => void
   ) {
@@ -50,6 +53,15 @@ export class AuthService {
           this.sessionId = res.token;
           sessionStorage.setItem(this.TOKENNAME, this.sessionId);
           this.logged = true;
+          var route = this.LOGINURL_FRONTEND;
+          switch (res.role) {
+            case Roles.ADMIN:
+              var route = this.ADMINURL;
+              break;
+            case Roles.USER:
+              var route = this.USERURL;
+              break;
+          }
           this.router.navigate([route]);
           onSucess(); //@anasElb: if any callback needed
         } else {

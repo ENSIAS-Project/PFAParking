@@ -66,13 +66,13 @@ describe("AuthService (sessionStorage behavior + login)", () => {
 
     const onSuccess = vi.fn();
     const onError = vi.fn();
-    svc.login(credentials, "/home", onSuccess, onError);
+    svc.login(credentials, onSuccess, onError);
     const req = httpMock.expectOne("/api/v1/login");
     expect(req.request.method).toBe("POST");
     req.flush(mockedReply);
     expect(sessionStorage.getItem(TOKEN_KEY)).toBe("lherba");
     expect(svc.authenticated()).toBeTruthy();
-    expect(routerSpy.navigate).toHaveBeenCalledWith(["/home"]);
+    expect(routerSpy.navigate).toHaveBeenCalledWith(["/user"]);
     expect(onSuccess).toHaveBeenCalled();
     expect(onError).not.toHaveBeenCalled();
     httpMock.verify();
@@ -83,7 +83,7 @@ describe("AuthService (sessionStorage behavior + login)", () => {
     const httpMock = TestBed.inject(HttpTestingController);
     const onSuccess = vi.fn();
     const onError = vi.fn();
-    svc.login({} as any, "/home", onSuccess, onError);
+    svc.login({} as any, onSuccess, onError);
     const req = httpMock.expectOne("/api/v1/login");
     expect(req.request.method).toBe("POST");
     req.flush(null);
