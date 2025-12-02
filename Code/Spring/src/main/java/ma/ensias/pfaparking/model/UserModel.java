@@ -26,12 +26,12 @@ import ma.ensias.pfaparking.enums.Role;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity(name = "archiviste")
+@Entity(name = "users")
 public class UserModel implements UserDetails {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
-	@Column(name = "User_Id")
+	@Column(name = "User_Id")	
 	private Integer id;
 
 	@Column

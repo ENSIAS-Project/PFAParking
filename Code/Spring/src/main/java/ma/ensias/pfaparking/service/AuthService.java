@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import ma.ensias.pfaparking.dto.loginReplyDto;
 import ma.ensias.pfaparking.dto.loginRequestDto;
+import ma.ensias.pfaparking.enums.Role;
 import ma.ensias.pfaparking.session.SessionRegistry;
 
 @Service
@@ -25,6 +26,8 @@ public class AuthService {
 		final String sessionId = sessionRegistry.registerSession(ld.getUsername());
 		loginReplyDto response = new loginReplyDto();
 		response.setToken(sessionId);
+		//TODO : @anasElb fetch user details
+		response.setRole(Role.USER);
 		return response;
 	}
 
