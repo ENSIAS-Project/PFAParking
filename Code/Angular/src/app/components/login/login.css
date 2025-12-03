@@ -104,3 +104,21 @@
 :host {
   animation: fadeInUp 0.5s ease-out;
 }
+
+ .p-message {
+    border-radius: 0.5rem;
+  }
+
+  .p-message.p-message-error {
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+  }
+
+  .p-message .p-message-icon {
+    font-size: 1rem;
+  }
+
+  .p-message .p-message-text {
+    font-size: 0.875rem;
+  }
