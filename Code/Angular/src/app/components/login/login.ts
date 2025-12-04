@@ -5,14 +5,14 @@ import { Router } from "@angular/router";
 import { LoginRequestDto } from "../../dto/login-dto/login-request-dto";
 import { CommonModule } from "@angular/common";
 
-import { InputTextModule } from 'primeng/inputtext';
-import { PasswordModule } from 'primeng/password';
-import { ButtonModule } from 'primeng/button';
-import { CardModule } from 'primeng/card';
-import { MessageModule } from 'primeng/message';
-import { FloatLabelModule } from 'primeng/floatlabel';
-import { ToastModule } from 'primeng/toast';
-import { MessageService } from 'primeng/api';
+import { InputTextModule } from "primeng/inputtext";
+import { PasswordModule } from "primeng/password";
+import { ButtonModule } from "primeng/button";
+import { CardModule } from "primeng/card";
+import { MessageModule } from "primeng/message";
+import { FloatLabelModule } from "primeng/floatlabel";
+import { ToastModule } from "primeng/toast";
+import { MessageService } from "primeng/api";
 
 @Component({
   selector: "app-login",
@@ -26,7 +26,7 @@ import { MessageService } from 'primeng/api';
     CardModule,
     MessageModule,
     FloatLabelModule,
-    ToastModule
+    ToastModule,
   ],
   providers: [MessageService],
   templateUrl: "./login.html",
@@ -56,23 +56,24 @@ export class Login {
 
   onError(statusCode?: number) {
     this.isLoading = false;
-    
+
     if (statusCode === 401) {
       this.messageService.add({
-        severity: 'error',
-        summary: 'Accès refusé',
-        detail: 'Email ou mot de passe incorrect',
-        life: 900
+        severity: "error",
+        summary: "Accès refusé",
+        detail: "Email ou mot de passe incorrect",
+        life: 900,
       });
       this.errorMessage = "Email ou mot de passe incorrect";
     } else {
       this.messageService.add({
-        severity: 'error',
-        summary: 'Erreur de connexion',
-        detail: 'Une erreur est survenue. Veuillez réessayer.',
-        life: 900
+        severity: "error",
+        summary: "Erreur de connexion",
+        detail: "Une erreur est survenue. Veuillez réessayer.",
+        life: 900,
       });
-      this.errorMessage = "Échec de la connexion. Veuillez vérifier vos identifiants et réessayer.";
+      this.errorMessage =
+        "Échec de la connexion. Veuillez vérifier vos identifiants et réessayer.";
     }
   }
 
@@ -80,10 +81,10 @@ export class Login {
     this.isLoading = false;
     this.errorMessage = "";
     this.messageService.add({
-      severity: 'success',
-      summary: 'Connexion réussie',
-      detail: 'Bienvenue !',
-      life: 9000
+      severity: "success",
+      summary: "Connexion réussie",
+      detail: "Bienvenue !",
+      life: 9000,
     });
   }
 }
