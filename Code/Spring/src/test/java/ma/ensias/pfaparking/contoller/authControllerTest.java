@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import ma.ensias.pfaparking.dto.loginReplyDto;
 import ma.ensias.pfaparking.dto.loginRequestDto;
+import ma.ensias.pfaparking.enums.Role;
 import ma.ensias.pfaparking.model.UserModel;
 import ma.ensias.pfaparking.repository.UserRepository;
 
@@ -39,6 +40,7 @@ public class authControllerTest {
 		UserModel user = new UserModel();
 		user.setUsername(TEST_USERNAME);
 		user.setHashpass(passEncoder.encode(TEST_PASSWORD));
+		user.setRole(Role.USER);
 		userRepository.save(user);
 	}
 
@@ -52,6 +54,7 @@ public class authControllerTest {
 		assertNotNull(resp.getBody(), "Response body should not be null");
 		String token = resp.getBody().getToken();
 		assertNotNull(token, "Token should not be null");
+		assertEquals(resp.getBody().getRole(), Role.USER);
 		assertFalse(token.trim().isEmpty(), "Token should not be empty");
 	}
 
