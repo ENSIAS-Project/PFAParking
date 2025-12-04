@@ -16,24 +16,40 @@ export class AuthService {
   private LOGINURL_FRONTEND = "/login";
   private ADMINURL = "/admin/dashboard";
   private USERURL = "/user";
-  private TOKENNAME: string = "ANASELB";
-  private sessionId: string = "";
+  private TOKENNAME: string = "TOKEN";
+  private NAMEINDEX: string = "NAME";
+  private FNAMEINDEX: string = "FNAME";
+  private ROLEINDEX: string = "ROLE";
+  private IDINDEX: string = "ID";
   private router: Router = inject(Router);
   private logged: boolean = false;
-  private currentUsername: string = ""; //made by ahmed: store current username
 
   constructor(private http: HttpClient) {
     this.logged = !!sessionStorage.getItem(this.TOKENNAME); // @anasElb: if you find token in the browser storage consider primarily yourself logged
-    this.currentUsername = sessionStorage.getItem("CURRENT_USERNAME") || ""; //made by ahmed: retrieve username from session storage
   }
 
   authenticated(): boolean {
     return this.logged;
   }
 
-  //made by ahmed: get current username
-  getCurrentUsername(): string {
-    return this.currentUsername;
+  getCurrentUsername() {
+    return sessionStorage.getItem(this.NAMEINDEX);
+  }
+
+  getCurrentUserFname() {
+    return sessionStorage.getItem(this.FNAMEINDEX);
+  }
+
+  getCurrentUserId() {
+    return sessionStorage.getItem(this.IDINDEX);
+  }
+
+  getCurrentUserRole() {
+    return sessionStorage.getItem(this.ROLEINDEX);
+  }
+
+  getToken() {
+    return sessionStorage.getItem(this.TOKENNAME);
   }
 
   logout(): void {
@@ -52,9 +68,11 @@ export class AuthService {
   onLogOut(): void {
     // @anasElb: if the server didn't recognize th token (somehow logged out) just forget the token and go to login page
     this.logged = false;
-    this.currentUsername = ""; //made by ahmed: clear username on logout
     sessionStorage.removeItem(this.TOKENNAME);
-    sessionStorage.removeItem("CURRENT_USERNAME"); //made by ahmed: remove username from session storage
+    sessionStorage.removeItem(this.IDINDEX);
+    sessionStorage.removeItem(this.NAMEINDEX);
+    sessionStorage.removeItem(this.FNAMEINDEX);
+    sessionStorage.removeItem(this.ROLEINDEX);
     this.router.navigate([this.LOGINURL_FRONTEND]);
   }
 
@@ -68,12 +86,13 @@ export class AuthService {
       .pipe(
         tap((res: LoginReplyDto) => {
           if (res) {
-            this.sessionId = res.token;
-            sessionStorage.setItem(this.TOKENNAME, this.sessionId);
+            sessionStorage.setItem(this.TOKENNAME, res.token);
+            sessionStorage.setItem(this.NAMEINDEX, res.name);
+            sessionStorage.setItem(this.FNAMEINDEX, res.fname);
+            sessionStorage.setItem(this.IDINDEX, res.id.toString()); //@AnasElb sesstionStorage stock only strings
+            sessionStorage.setItem(this.ROLEINDEX, res.role);
             this.logged = true;
-            //made by ahmed: store username from credentials
-            this.currentUsername = credentials.username || "";
-            sessionStorage.setItem("CURRENT_USERNAME", this.currentUsername);
+            // @AnasElb : route based on role
             var route = this.LOGINURL_FRONTEND;
             switch (res.role) {
               case Roles.ADMIN:
@@ -84,9 +103,7 @@ export class AuthService {
                 break;
             }
             onSucess(); //@anasElb: if any callback needed
-            setTimeout(() => {
-              this.router.navigate([route]);
-            }, 1500);
+            this.router.navigate([route]);
           } else {
             console.log("Authentication failed.");
             onError();
@@ -99,9 +116,5 @@ export class AuthService {
         })
       )
       .subscribe();
-  }
-
-  getToken() {
-    return sessionStorage.getItem(this.TOKENNAME);
   }
 }
