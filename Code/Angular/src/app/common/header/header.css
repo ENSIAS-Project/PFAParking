@@ -13,8 +13,6 @@ header {
   animation: slideDown 0.3s ease-out;
 }
 
-
-
 .header-content {
   display: flex;
   align-items: center;

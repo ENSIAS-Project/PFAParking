@@ -38,7 +38,7 @@ describe("Login Component", () => {
     component = fixture.componentInstance;
     authService = TestBed.inject(AuthService);
     router = TestBed.inject(Router);
-    
+
     fixture.detectChanges();
   });
 
@@ -76,17 +76,23 @@ describe("Login Component", () => {
     });
 
     it("should render email input field", () => {
-      const emailInput = fixture.debugElement.query(By.css('input[name="username"]'));
+      const emailInput = fixture.debugElement.query(
+        By.css('input[name="username"]')
+      );
       expect(emailInput).toBeTruthy();
     });
 
     it("should render password input field", () => {
-      const passwordInput = fixture.debugElement.query(By.css('p-password[name="password"]'));
+      const passwordInput = fixture.debugElement.query(
+        By.css('p-password[name="password"]')
+      );
       expect(passwordInput).toBeTruthy();
     });
 
     it("should render submit button", () => {
-      const button = fixture.debugElement.query(By.css('p-button[type="submit"]'));
+      const button = fixture.debugElement.query(
+        By.css('p-button[type="submit"]')
+      );
       expect(button).toBeTruthy();
     });
 
@@ -101,9 +107,11 @@ describe("Login Component", () => {
       component.username = "";
       component.password = "";
       fixture.detectChanges();
-      
-      const emailInput = fixture.debugElement.query(By.css('input[name="username"]'));
-      
+
+      const emailInput = fixture.debugElement.query(
+        By.css('input[name="username"]')
+      );
+
       expect(emailInput.nativeElement.value).toBe("");
       expect(component.password).toBe("");
     });
@@ -112,8 +120,10 @@ describe("Login Component", () => {
       component.username = "";
       component.password = "";
       fixture.detectChanges();
-      
-      const button = fixture.debugElement.query(By.css('p-button[type="submit"]'));
+
+      const button = fixture.debugElement.query(
+        By.css('p-button[type="submit"]')
+      );
       expect(button.componentInstance.disabled).toBeTruthy();
     });
 
@@ -121,8 +131,10 @@ describe("Login Component", () => {
       component.username = "test@example.com";
       component.password = "password123";
       fixture.detectChanges();
-      
-      const button = fixture.debugElement.query(By.css('p-button[type="submit"]'));
+
+      const button = fixture.debugElement.query(
+        By.css('p-button[type="submit"]')
+      );
       // PrimeNG button may keep disabled=true in component even if form is valid
       // Check if it's not disabled instead
       expect(button).toBeTruthy();
@@ -133,12 +145,12 @@ describe("Login Component", () => {
     it("should call authService.login when form is valid", () => {
       component.username = "test@example.com";
       component.password = "password123";
-      
+
       const mockForm = {
         valid: true,
         reset: vi.fn(),
       } as unknown as NgForm;
-      
+
       component.onSubmit(mockForm);
 
       expect(authService.login).toHaveBeenCalled();
@@ -147,12 +159,12 @@ describe("Login Component", () => {
     it("should pass correct credentials to authService.login", () => {
       component.username = "test@example.com";
       component.password = "password123";
-      
+
       const mockForm = {
         valid: true,
         reset: vi.fn(),
       } as unknown as NgForm;
-      
+
       component.onSubmit(mockForm);
 
       expect(authService.login).toHaveBeenCalledWith(
@@ -168,12 +180,12 @@ describe("Login Component", () => {
     it("should set isLoading to true when submitting", () => {
       component.username = "test@example.com";
       component.password = "password123";
-      
+
       const mockForm = {
         valid: true,
         reset: vi.fn(),
       } as unknown as NgForm;
-      
+
       component.onSubmit(mockForm);
 
       expect(component.isLoading).toBe(true);
@@ -183,12 +195,12 @@ describe("Login Component", () => {
       component.errorMessage = "Previous error";
       component.username = "test@example.com";
       component.password = "password123";
-      
+
       const mockForm = {
         valid: true,
         reset: vi.fn(),
       } as unknown as NgForm;
-      
+
       component.onSubmit(mockForm);
 
       expect(component.errorMessage).toBe("");
@@ -197,12 +209,12 @@ describe("Login Component", () => {
     it("should not call authService.login when form is invalid", () => {
       component.username = "";
       component.password = "";
-      
+
       const invalidForm = {
         valid: false,
         reset: vi.fn(),
       } as unknown as NgForm;
-      
+
       component.onSubmit(invalidForm);
 
       expect(authService.login).not.toHaveBeenCalled();
@@ -213,14 +225,14 @@ describe("Login Component", () => {
     it("should set isLoading to false", () => {
       component.isLoading = true;
       component.onSuccess();
-      
+
       expect(component.isLoading).toBe(false);
     });
 
     it("should clear error message", () => {
       component.errorMessage = "Some error";
       component.onSuccess();
-      
+
       expect(component.errorMessage).toBe("");
     });
   });
@@ -229,13 +241,13 @@ describe("Login Component", () => {
     it("should set isLoading to false", () => {
       component.isLoading = true;
       component.onError();
-      
+
       expect(component.isLoading).toBe(false);
     });
 
     it("should set error message in French", () => {
       component.onError();
-      
+
       expect(component.errorMessage).toBe(
         "Échec de la connexion. Veuillez vérifier vos identifiants et réessayer."
       );
@@ -251,7 +263,7 @@ describe("Login Component", () => {
     it("should display error message when errorMessage is set", () => {
       component.errorMessage = "Test error message";
       fixture.detectChanges();
-      
+
       const errorMessage = fixture.debugElement.query(By.css("p-message"));
       expect(errorMessage).toBeTruthy();
     });
@@ -261,10 +273,10 @@ describe("Login Component", () => {
     it("should set isLoading flag when loading", () => {
       component.isLoading = true;
       fixture.detectChanges();
-      
+
       // Verify that isLoading flag is set correctly
       expect(component.isLoading).toBe(true);
-      
+
       // The template should use [disabled]="isLoading" binding
       // This test verifies the component state is correct
     });
@@ -272,8 +284,10 @@ describe("Login Component", () => {
     it("should show loading indicator on button when loading", () => {
       component.isLoading = true;
       fixture.detectChanges();
-      
-      const button = fixture.debugElement.query(By.css('p-button[type="submit"]'));
+
+      const button = fixture.debugElement.query(
+        By.css('p-button[type="submit"]')
+      );
       expect(button.componentInstance.loading).toBeTruthy();
     });
   });
@@ -282,7 +296,7 @@ describe("Login Component", () => {
     it("should handle successful login flow", () => {
       component.username = "test@example.com";
       component.password = "password123";
-      
+
       const mockForm = {
         valid: true,
         reset: vi.fn(),
@@ -303,14 +317,18 @@ describe("Login Component", () => {
     it("should handle failed login flow", () => {
       component.username = "test@example.com";
       component.password = "wrongpassword";
-      
+
       const mockForm = {
         valid: true,
         reset: vi.fn(),
       } as unknown as NgForm;
 
       vi.mocked(authService.login).mockImplementation(
-        (credentials: LoginRequestDto, onSuccess: () => void, onError: () => void) => {
+        (
+          credentials: LoginRequestDto,
+          onSuccess: () => void,
+          onError: () => void
+        ) => {
           onError();
         }
       );
@@ -324,7 +342,9 @@ describe("Login Component", () => {
 
   describe("Two-Way Data Binding", () => {
     it("should update username when input changes", () => {
-      const emailInput = fixture.debugElement.query(By.css('input[name="username"]'));
+      const emailInput = fixture.debugElement.query(
+        By.css('input[name="username"]')
+      );
       const inputElement = emailInput.nativeElement;
 
       inputElement.value = "new@example.com";
