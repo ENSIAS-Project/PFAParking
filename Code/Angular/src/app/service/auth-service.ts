@@ -20,13 +20,20 @@ export class AuthService {
   private sessionId: string = "";
   private router: Router = inject(Router);
   private logged: boolean = false;
+  private currentUsername: string = ""; //made by ahmed: store current username
 
   constructor(private http: HttpClient) {
     this.logged = !!sessionStorage.getItem(this.TOKENNAME); // @anasElb: if you find token in the browser storage consider primarily yourself logged
+    this.currentUsername = sessionStorage.getItem('CURRENT_USERNAME') || ''; //made by ahmed: retrieve username from session storage
   }
 
   authenticated(): boolean {
     return this.logged;
+  }
+
+  //made by ahmed: get current username
+  getCurrentUsername(): string {
+    return this.currentUsername;
   }
 
   logout(): void {
@@ -42,7 +49,9 @@ export class AuthService {
   onLogOut(): void {
     // @anasElb: if the server didn't recognize th token (somehow logged out) just forget the token and go to login page
     this.logged = false;
+    this.currentUsername = ""; //made by ahmed: clear username on logout
     sessionStorage.removeItem(this.TOKENNAME);
+    sessionStorage.removeItem('CURRENT_USERNAME'); //made by ahmed: remove username from session storage
     this.router.navigate([this.LOGINURL_FRONTEND]);
   }
 
@@ -57,6 +66,9 @@ export class AuthService {
           this.sessionId = res.token;
           sessionStorage.setItem(this.TOKENNAME, this.sessionId);
           this.logged = true;
+          //made by ahmed: store username from credentials
+          this.currentUsername = credentials.username || '';
+          sessionStorage.setItem('CURRENT_USERNAME', this.currentUsername);
           var route = this.LOGINURL_FRONTEND;
           switch (res.role) {
             case Roles.ADMIN:
@@ -68,8 +80,8 @@ export class AuthService {
           }
           onSucess(); //@anasElb: if any callback needed
           setTimeout(() => {
-          this.router.navigate([route]);
-        }, 1500);
+            this.router.navigate([route]);
+          }, 1500);
         } else {
           console.log("Authentication failed.");
           onError();

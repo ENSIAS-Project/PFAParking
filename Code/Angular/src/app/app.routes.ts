@@ -1,6 +1,7 @@
 import { Routes } from "@angular/router";
 import { Login } from "./components/login/login";
 import { App } from "./app";
+import { TestInterface } from "./components/test-interface/test-interface";
 
 export const routes: Routes = [
   { path: "login", component: Login },
@@ -11,6 +12,6 @@ export const routes: Routes = [
   },
   {
     path: 'user',
-    component: App, 
+    component: TestInterface, 
   }
 ];

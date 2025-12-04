@@ -1,0 +1,41 @@
+<header>
+  <div class="container">
+    <div class="header-content">
+      <div class="logo-section">
+        <i class="fas fa-car"></i>
+        <h1>PF Parking</h1>
+      </div>
+      <nav class="nav">
+        <a routerLink="/accueil">Accueil</a>
+        <a routerLink="/dashboard">Tableau de bord</a>
+        <a routerLink="/reservations">Réservations</a>
+      </nav>
+      <div class="profile-section">
+        <div class="user-info">
+          <p>{{ userName }}</p>
+          <p>Connecté</p>
+        </div>
+        <button class="avatar-btn" 
+                (click)="toggleMenu()" 
+                [attr.aria-label]="'Menu profil'">
+          {{ userInitials }}
+        </button>
+        <div class="dropdown-menu" [class.active]="isMenuOpen">
+          <a routerLink="/profil" (click)="closeMenu()">
+            <i class="fas fa-user"></i>
+            <span>Mon Profil</span>
+          </a>
+          <a routerLink="/settings" (click)="closeMenu()">
+            <i class="fas fa-cog"></i>
+            <span>Paramètres</span>
+          </a>
+          <div class="separator"></div>
+          <button class="logout-btn" (click)="logout()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
