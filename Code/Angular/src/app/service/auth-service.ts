@@ -14,6 +14,7 @@ export class AuthService {
   private LOGOUTURL = "/api/v1/logout";
   private LOGINURL = "/api/v1/login";
   private LOGINURL_FRONTEND = "/login";
+  private CHANGE_PASSWORD_URL = "/api/v1/user/change";
   private ADMINURL = "/admin/dashboard";
   private USERURL = "/user";
   private TOKENNAME: string = "ANASELB";
@@ -94,6 +95,28 @@ export class AuthService {
       })
     ).subscribe();
   }
+
+changePassword(
+  newPassword: string,
+  onSuccess: () => void,
+  onError: (statusCode?: number) => void
+) {
+  const payload = {
+    newPassword: newPassword
+  };
+
+  this.http.post(this.CHANGE_PASSWORD_URL, payload).pipe(
+    tap((response: any) => {
+      console.log("Password changed successfully");
+      onSuccess();
+    }),
+    catchError((error: HttpErrorResponse) => {
+      console.error("Change password error:", error);
+      onError(error.status);
+      return throwError(() => error);
+    })
+  ).subscribe();
+}
 
   getToken() {
     return sessionStorage.getItem(this.TOKENNAME);
