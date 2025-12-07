@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 import ma.ensias.pfaparking.dto.loginReplyDto;
 import ma.ensias.pfaparking.dto.loginRequestDto;
-import ma.ensias.pfaparking.enums.Role;
 import ma.ensias.pfaparking.model.UserModel;
 import ma.ensias.pfaparking.session.SessionRegistry;
 
