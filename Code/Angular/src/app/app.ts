@@ -1,19 +1,14 @@
 import { Component, signal } from "@angular/core";
 import { Router, RouterOutlet, NavigationEnd } from "@angular/router";
 import { filter } from "rxjs/operators";
-import { NgIf } from "@angular/common";      
+import { NgIf } from "@angular/common";
 import { HeaderComponent } from "./common/header/header";
 import { FooterComponent } from "./common/footer/footer";
 
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [
-    RouterOutlet,
-    NgIf,                  
-    HeaderComponent,
-    FooterComponent
-  ],
+  imports: [RouterOutlet, NgIf, HeaderComponent, FooterComponent],
   templateUrl: "./app.html",
   styleUrl: "./app.css",
 })
@@ -23,10 +18,10 @@ export class App {
 
   constructor(private router: Router) {
     this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
+      .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
         const url = event.urlAfterRedirects;
-        this.showLayout.set(url !== '/login');
+        this.showLayout.set(url !== "/login");
       });
   }
 }

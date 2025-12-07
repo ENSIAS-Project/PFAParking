@@ -16,7 +16,3 @@ export const routes: Routes = [
     component: TestInterface,
   },
 ];
-
-
-
-

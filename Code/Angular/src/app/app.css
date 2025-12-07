@@ -3,7 +3,7 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 60px;   
+  height: 60px;
   z-index: 1000;
 }
 
@@ -12,14 +12,14 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 60px;   
+  height: 60px;
   z-index: 1000;
 }
 
 .page-content {
   position: fixed;
-  top: 60px;        
-  bottom: 60px;     
+  top: 60px;
+  bottom: 60px;
   left: 0;
   right: 0;
   overflow-y: auto;
