@@ -10,6 +10,5 @@ export const routes: Routes = [
     path: "admin/dashboard", // a modifier plus tard apres avoir fait les composants correspondants
     component: App,
   },
-
   ...protectedRoutes,
 ];

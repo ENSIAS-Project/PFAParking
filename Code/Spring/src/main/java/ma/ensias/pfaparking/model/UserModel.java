@@ -26,7 +26,7 @@ import ma.ensias.pfaparking.enums.Role;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Entity(name = "archiviste")
+@Entity(name = "users")
 public class UserModel implements UserDetails {
 
 	@Id
@@ -38,18 +38,25 @@ public class UserModel implements UserDetails {
 	private String username;
 
 	@Column
+	private String name;
+
+	@Column
+	private String fname;
+
+	@Column
 	@JsonIgnore
 	private String hashpass;
 
 	@Enumerated(EnumType.ORDINAL)
 	private Role role;
 
+	// @anasElb : those ovverides needed for UserDetails
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		if (role == null) {
 			return java.util.Collections.emptyList();
 		}
-		return java.util.Collections.singletonList((GrantedAuthority) () -> "ROLE_" + role.toString());
+		return java.util.Collections.singletonList((GrantedAuthority) () -> Role.fromRole(role));
 	}
 
 	@Override
