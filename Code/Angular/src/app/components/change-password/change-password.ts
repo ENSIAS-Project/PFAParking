@@ -12,9 +12,6 @@ import { ButtonModule } from "primeng/button";
 import { MessageModule } from "primeng/message";
 import { ToastModule } from "primeng/toast";
 import { MessageService } from "primeng/api";
-import { HeaderComponent } from "../../common/header/header";
-import { FooterComponent } from "../../common/footer/footer";
-
 @Component({
   selector: "app-change-password",
   standalone: true,
@@ -27,8 +24,6 @@ import { FooterComponent } from "../../common/footer/footer";
     ButtonModule,
     MessageModule,
     ToastModule,
-    HeaderComponent,
-    FooterComponent,
   ],
   providers: [MessageService],
   templateUrl: "./change-password.html",
