@@ -2,7 +2,8 @@
 
 @import "tailwindcss";
 /* Structure globale pour sticky footer */
-html, body {
+html,
+body {
   height: 100%;
 }
 
@@ -19,7 +20,8 @@ app-root {
   min-height: 100vh;
 }
 
-main, [role="main"] {
+main,
+[role="main"] {
   flex: 1;
 }
 

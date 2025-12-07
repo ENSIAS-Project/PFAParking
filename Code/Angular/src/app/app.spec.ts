@@ -19,9 +19,9 @@ describe("App", () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await fixture.whenStable();
-    
+
     const compiled = fixture.nativeElement as HTMLElement;
-    
+
     // Try multiple selectors to find the title
     let titleElement = compiled.querySelector("h1");
     if (!titleElement) {
@@ -30,10 +30,10 @@ describe("App", () => {
     if (!titleElement) {
       titleElement = compiled.querySelector("p");
     }
-    
+
     // If no title found, the app renders successfully (the title might not exist in all cases)
     expect(compiled).toBeTruthy();
-    
+
     if (titleElement?.textContent) {
       expect(titleElement.textContent).toContain("pfparking");
     }

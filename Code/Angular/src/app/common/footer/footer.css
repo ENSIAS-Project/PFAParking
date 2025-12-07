@@ -3,7 +3,7 @@ footer {
   color: #d1d5db;
   margin-top: auto;
   position: fixed;
-  bottom: 0px;;
+  bottom: 0px;
   width: 100%;
 }
 
@@ -57,7 +57,7 @@ footer {
   font-size: 1.125rem;
   font-weight: 600;
   color: white;
-  margin:0;
+  margin: 0;
 }
 
 .footer-contact p {

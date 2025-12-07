@@ -6,6 +6,7 @@ import { LoginRequestDto } from "../dto/login-dto/login-request-dto";
 import { Roles } from "../roles/roles";
 import { catchError, tap } from "rxjs/operators";
 import { throwError } from "rxjs";
+import { ChangePasswordDTO } from "../dto/profile-dto/change-Password-dto";
 
 @Injectable({
   providedIn: "root",
@@ -25,7 +26,7 @@ export class AuthService {
 
   constructor(private http: HttpClient) {
     this.logged = !!sessionStorage.getItem(this.TOKENNAME); // @anasElb: if you find token in the browser storage consider primarily yourself logged
-    this.currentUsername = sessionStorage.getItem('CURRENT_USERNAME') || ''; //made by ahmed: retrieve username from session storage
+    this.currentUsername = sessionStorage.getItem("CURRENT_USERNAME") || ""; //made by ahmed: retrieve username from session storage
   }
 
   authenticated(): boolean {
@@ -38,13 +39,16 @@ export class AuthService {
   }
 
   logout(): void {
-    this.http.post(this.LOGOUTURL, {}, {}).pipe(
-      tap(() => this.onLogOut()), // @anasElb: logged-out from server, now logout from frontend
-      catchError((err) => {
-        this.onLogOut(); // @anasElb: logout from frontend even if server request fails
-        return throwError(() => err);
-      })
-    ).subscribe();
+    this.http
+      .post(this.LOGOUTURL, {}, {})
+      .pipe(
+        tap(() => this.onLogOut()), // @anasElb: logged-out from server, now logout from frontend
+        catchError((err) => {
+          this.onLogOut(); // @anasElb: logout from frontend even if server request fails
+          return throwError(() => err);
+        })
+      )
+      .subscribe();
   }
 
   onLogOut(): void {
@@ -52,7 +56,7 @@ export class AuthService {
     this.logged = false;
     this.currentUsername = ""; //made by ahmed: clear username on logout
     sessionStorage.removeItem(this.TOKENNAME);
-    sessionStorage.removeItem('CURRENT_USERNAME'); //made by ahmed: remove username from session storage
+    sessionStorage.removeItem("CURRENT_USERNAME"); //made by ahmed: remove username from session storage
     this.router.navigate([this.LOGINURL_FRONTEND]);
   }
 
@@ -61,62 +65,67 @@ export class AuthService {
     onSucess: () => void,
     onError: (statusCode?: number) => void
   ) {
-    this.http.post<LoginReplyDto>(this.LOGINURL, credentials).pipe(
-      tap((res: LoginReplyDto) => {
-        if (res) {
-          this.sessionId = res.token;
-          sessionStorage.setItem(this.TOKENNAME, this.sessionId);
-          this.logged = true;
-          //made by ahmed: store username from credentials
-          this.currentUsername = credentials.username || '';
-          sessionStorage.setItem('CURRENT_USERNAME', this.currentUsername);
-          var route = this.LOGINURL_FRONTEND;
-          switch (res.role) {
-            case Roles.ADMIN:
-              var route = this.ADMINURL;
-              break;
-            case Roles.USER:
-              var route = this.USERURL;
-              break;
+    this.http
+      .post<LoginReplyDto>(this.LOGINURL, credentials)
+      .pipe(
+        tap((res: LoginReplyDto) => {
+          if (res) {
+            this.sessionId = res.token;
+            sessionStorage.setItem(this.TOKENNAME, this.sessionId);
+            this.logged = true;
+            //made by ahmed: store username from credentials
+            this.currentUsername = credentials.username || "";
+            sessionStorage.setItem("CURRENT_USERNAME", this.currentUsername);
+            var route = this.LOGINURL_FRONTEND;
+            switch (res.role) {
+              case Roles.ADMIN:
+                var route = this.ADMINURL;
+                break;
+              case Roles.USER:
+                var route = this.USERURL;
+                break;
+            }
+            onSucess(); //@anasElb: if any callback needed
+            setTimeout(() => {
+              this.router.navigate([route]);
+            }, 1500);
+          } else {
+            console.log("Authentication failed.");
+            onError();
           }
-          onSucess(); //@anasElb: if any callback needed
-          setTimeout(() => {
-            this.router.navigate([route]);
-          }, 1500);
-        } else {
-          console.log("Authentication failed.");
-          onError();
-        }
-      }),
-      catchError((error: HttpErrorResponse) => {
-        console.error("Login error:", error);
-        onError(error.status);
-        return throwError(() => error);
-      })
-    ).subscribe();
+        }),
+        catchError((error: HttpErrorResponse) => {
+          console.error("Login error:", error);
+          onError(error.status);
+          return throwError(() => error);
+        })
+      )
+      .subscribe();
   }
 
-changePassword(
-  newPassword: string,
-  onSuccess: () => void,
-  onError: (statusCode?: number) => void
-) {
-  const payload = {
-    newPassword: newPassword
-  };
-
-  this.http.post(this.CHANGE_PASSWORD_URL, payload).pipe(
-    tap((response: any) => {
-      console.log("Password changed successfully");
-      onSuccess();
-    }),
-    catchError((error: HttpErrorResponse) => {
-      console.error("Change password error:", error);
-      onError(error.status);
-      return throwError(() => error);
-    })
-  ).subscribe();
-}
+  changePassword(
+    newPassword: string,
+    onSuccess: () => void,
+    onError: (statusCode?: number) => void
+  ) {
+    this.http
+      .post<ChangePasswordDTO>(
+        this.CHANGE_PASSWORD_URL,
+        new ChangePasswordDTO(newPassword)
+      )
+      .pipe(
+        tap(() => {
+          console.log("Password changed successfully");
+          onSuccess();
+        }),
+        catchError((error: HttpErrorResponse) => {
+          console.error("Change password error:", error);
+          onError(error.status);
+          return throwError(() => error);
+        })
+      )
+      .subscribe();
+  }
 
   getToken() {
     return sessionStorage.getItem(this.TOKENNAME);
