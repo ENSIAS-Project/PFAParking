@@ -1,0 +1,28 @@
+.header-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;   
+  z-index: 1000;
+}
+
+.footer-fixed {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 60px;   
+  z-index: 1000;
+}
+
+.page-content {
+  position: fixed;
+  top: 60px;        
+  bottom: 60px;     
+  left: 0;
+  right: 0;
+  overflow-y: auto;
+
+  box-sizing: border-box;
+}

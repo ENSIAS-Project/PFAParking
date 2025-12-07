@@ -12,6 +12,11 @@ export const routes: Routes = [
   },
   {
     path: "user",
+    canActivate: [authGuard], // "/user" should be also protected
     component: TestInterface,
   },
 ];
+
+
+
+
