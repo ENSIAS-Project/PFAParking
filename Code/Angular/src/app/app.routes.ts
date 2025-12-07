@@ -10,5 +10,12 @@ export const routes: Routes = [
     path: "admin/dashboard", // a modifier plus tard apres avoir fait les composants correspondants
     component: App,
   },
+
+  //NB: pour afficher par defaut la page de login lors de demarrage de l'application
+   {
+    path: '',
+    redirectTo: 'login',
+    pathMatch: 'full'
+  },
   ...protectedRoutes,
 ];

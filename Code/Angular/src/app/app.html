@@ -1,11 +1,9 @@
-<ng-container *ngIf="showLayout()">
-  <app-header class="header-fixed"></app-header>
-</ng-container>
-
-<div class="page-content">
+@if (showLayout()) {
+  <app-header></app-header>
+}
+<main role="main">
   <router-outlet></router-outlet>
-</div>
-
-<ng-container *ngIf="showLayout()">
-  <app-footer class="footer-fixed"></app-footer>
-</ng-container>
+</main>
+@if (showLayout()) {
+  <app-footer></app-footer>
+}
