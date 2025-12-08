@@ -1,0 +1,123 @@
+:host ::ng-deep {
+  .p-card {
+    background: white;
+    border-radius: 1rem;
+    border: none;
+  }
+
+  .p-card .p-card-body {
+    padding: 2rem;
+  }
+
+  .p-card .p-card-content {
+    padding: 0;
+  }
+
+  .p-inputtext {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid #d1d5db;
+    transition: all 0.2s;
+  }
+
+  .p-inputtext:enabled:hover {
+    border-color: #3b82f6;
+  }
+
+  .p-inputtext:enabled:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  .p-password {
+    width: 100%;
+  }
+
+  .p-password input {
+    width: 100%;
+    padding: 0.75rem;
+    padding-right: 2.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid #d1d5db;
+    transition: all 0.2s;
+  }
+
+  .p-password input:enabled:hover {
+    border-color: #3b82f6;
+  }
+
+  .p-password input:enabled:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  .p-button {
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+  }
+
+  .p-button:enabled:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  }
+
+  .p-button:enabled:active {
+    transform: translateY(0);
+  }
+
+  .p-message {
+    border-radius: 0.5rem;
+  }
+
+  .p-message.p-message-error {
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+  }
+
+  .p-message .p-message-icon {
+    font-size: 1rem;
+  }
+
+  .p-message .p-message-text {
+    font-size: 0.875rem;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:host {
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.p-message {
+  border-radius: 0.5rem;
+}
+
+.p-message.p-message-error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.p-message .p-message-icon {
+  font-size: 1rem;
+}
+
+.p-message .p-message-text {
+  font-size: 0.875rem;
+}

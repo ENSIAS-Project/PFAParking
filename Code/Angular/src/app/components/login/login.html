@@ -1,0 +1,91 @@
+<p-toast position="top-right"></p-toast>
+
+<div
+  class="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 px-4 py-8"
+>
+  <div class="w-full max-w-md">
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-bold text-gray-800 mb-2">Bienvenue</h1>
+      <p class="text-gray-600">Connectez-vous à votre compte</p>
+    </div>
+    <p-card class="shadow-2xl">
+      <form
+        #loginForm="ngForm"
+        (ngSubmit)="onSubmit(loginForm)"
+        class="space-y-6"
+      >
+        @if (errorMessage) {
+        <div class="mb-4">
+          <p-message
+            severity="error"
+            [text]="errorMessage"
+            styleClass="w-full"
+          ></p-message>
+        </div>
+        }
+        <div class="flex flex-col gap-2">
+          <label for="username" class="font-semibold text-gray-700"
+            >Adresse email</label
+          >
+          <input
+            pInputText
+            id="username"
+            name="username"
+            [(ngModel)]="username"
+            type="email"
+            placeholder="Nom d'utilisateur"
+            class="w-full"
+            required
+            [disabled]="isLoading"
+          />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="password" class="font-semibold text-gray-700"
+            >Mot de passe</label
+          >
+          <p-password
+            [(ngModel)]="password"
+            name="password"
+            [toggleMask]="true"
+            [feedback]="false"
+            placeholder="Mot de passe"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+            required
+            [disabled]="isLoading"
+          ></p-password>
+        </div>
+        <!-- s il est supporter cote backend  -->
+        <div class="flex justify-end">
+          <a
+            href="#"
+            class="text-sm text-blue-600 hover:text-blue-800 hover:underline"
+          >
+            Mot de passe oublié ?
+          </a>
+        </div>
+        <p-button
+          type="submit"
+          label="Se connecter"
+          icon="pi pi-sign-in"
+          [loading]="isLoading"
+          [disabled]="loginForm.invalid || isLoading"
+          styleClass="w-full"
+          severity="primary"
+        ></p-button>
+        <div class="relative my-6">
+          <div class="absolute inset-0 flex items-center">
+            <div class="w-full border-t border-gray-300"></div>
+          </div>
+          <div class="relative flex justify-center text-sm">
+            <span class="px-4 bg-white text-gray-500"></span>
+          </div>
+        </div>
+        <!-- facultatif a discuter si on l en aura besoin par la suite -->
+      </form>
+    </p-card>
+    <div class="text-center mt-8 text-sm text-gray-600">
+      <p>&copy; Tous droits réservés.</p>
+    </div>
+  </div>
+</div>
