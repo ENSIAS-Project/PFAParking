@@ -92,6 +92,59 @@ paths:
                 $ref: "#/components/schemas/ParkingList"
         "401":
           description: Unauthorized - missing or invalid token
+  /api/v1/reservation/reserve:
+    post:
+      tags:
+        - reservations-managment
+      summary: reserver instantanément une place 
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/reservePlace"
+      responses:
+        "200":
+          description: reservation effectuée
+        "409":
+          description: reservation echouée
+
+    get: 
+      tags:
+        - reservations-managment
+      summary: verifier les reservations en cours
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: renvois les details de la reservations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/reservationDetails"
+        "404":
+          description: pas de reservations en cours 
+
+  /api/v1/reservation/reservelater:
+    post:
+      tags:
+        - reservations-managment
+      summary: reserver une place pour utilisation ultérieure
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/reservePlace"
+      responses:
+        "200":
+          description: reservation effectuée
+        "409":
+          description: reservation echouée
 
 components:
   securitySchemes:
@@ -172,6 +225,14 @@ components:
         - reserved
         - unavailable
 
+    reservePlace:
+      type: object
+      properties:
+        id:
+          type: string
+      required:
+        - id
+
     ChangePasswordRequest:
       type: object
       required:
@@ -181,3 +242,23 @@ components:
           type: string
           format: password
           example: "newPass456"
+    
+    reservationDetails:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        dueDate:
+          type: integer
+          description: Unix timestamp (milliseconds or seconds)
+          example: 8756789
+        qrcode:
+          type: string
+          description: Base64-encoded image
+          example: "jnoq79=="
+      required:
+        - id
+        - dueDate
+        - qrcode
