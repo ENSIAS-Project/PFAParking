@@ -28,7 +28,7 @@ export class App {
         const url = event.urlAfterRedirects;
         const shouldShowLayout = url !== "/login";
         this.showLayout.set(shouldShowLayout);
-        
+
         //ajouter/supprimer la classe sur app-root
         const appRoot = this.document.querySelector("app-root");
         if (appRoot) {

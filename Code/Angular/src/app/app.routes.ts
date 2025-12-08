@@ -12,10 +12,10 @@ export const routes: Routes = [
   },
 
   //NB: pour afficher par defaut la page de login lors de demarrage de l'application
-   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
+  {
+    path: "",
+    redirectTo: "login",
+    pathMatch: "full",
   },
   ...protectedRoutes,
 ];
