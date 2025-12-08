@@ -67,4 +67,13 @@ export class HeaderComponent implements OnInit {
     this.closeMenu();
     this.router.navigate(["/user/change-password"]);
   }
+
+  isActive(route: string): boolean {
+    return this.router.url === route;
+  }
+
+  goTo(route: string) {
+    this.closeMenu();
+    this.router.navigate([route]);
+  }
 }
