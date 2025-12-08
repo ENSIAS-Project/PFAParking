@@ -1,17 +1,16 @@
 /* You can add global styles to this file, and also import other style files */
-
 @import "tailwindcss";
-/* Structure globale pour sticky footer */
+
 html,
 body {
   height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 body {
   display: flex;
   flex-direction: column;
-  margin: 0;
-  padding: 0;
 }
 
 app-root {
@@ -20,11 +19,22 @@ app-root {
   min-height: 100vh;
 }
 
-main,
-[role="main"] {
-  flex: 1;
+app-root.with-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
 }
 
-footer {
-  flex-shrink: 0;
+app-root.with-layout main,
+app-root.with-layout [role="main"] {
+  flex: 1;
+  overflow-y: auto;
+  padding-top: 70px;
+  padding-bottom: 100px;
+}
+
+app-root.without-layout {
+  display: block;
+  min-height: 100vh;
 }

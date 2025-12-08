@@ -6,6 +6,7 @@ import { LoginRequestDto } from "../dto/login-dto/login-request-dto";
 import { Roles } from "../roles/roles";
 import { catchError, tap } from "rxjs/operators";
 import { throwError } from "rxjs";
+import { ChangePasswordDTO } from "../dto/profile-dto/change-Password-dto";
 
 @Injectable({
   providedIn: "root",
@@ -14,6 +15,7 @@ export class AuthService {
   private LOGOUTURL = "/api/v1/logout";
   private LOGINURL = "/api/v1/login";
   private LOGINURL_FRONTEND = "/login";
+  private CHANGE_PASSWORD_URL = "/api/v1/user/change";
   private ADMINURL = "/admin/dashboard";
   private USERURL = "/user";
   private TOKENNAME: string = "TOKEN";
@@ -111,6 +113,30 @@ export class AuthService {
         }),
         catchError((error: HttpErrorResponse) => {
           console.error("Login error:", error);
+          onError(error.status);
+          return throwError(() => error);
+        })
+      )
+      .subscribe();
+  }
+
+  changePassword(
+    newPassword: string,
+    onSuccess: () => void,
+    onError: (statusCode?: number) => void
+  ) {
+    this.http
+      .post<ChangePasswordDTO>(
+        this.CHANGE_PASSWORD_URL,
+        new ChangePasswordDTO(newPassword)
+      )
+      .pipe(
+        tap(() => {
+          console.log("Password changed successfully");
+          onSuccess();
+        }),
+        catchError((error: HttpErrorResponse) => {
+          console.error("Change password error:", error);
           onError(error.status);
           return throwError(() => error);
         })

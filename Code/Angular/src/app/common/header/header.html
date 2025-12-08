@@ -22,7 +22,7 @@
         {{ userInitials }}
       </button>
       <div class="dropdown-menu" [class.active]="isMenuOpen">
-        <a routerLink="/profil" (click)="closeMenu()">
+        <a (click)="goToChangePassword()">
           <i class="fas fa-user"></i>
           <span>Mon Profil</span>
         </a>

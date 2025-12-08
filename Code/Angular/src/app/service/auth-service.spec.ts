@@ -11,7 +11,7 @@ import { LoginRequestDto } from "../dto/login-dto/login-request-dto";
 import { LoginReplyDto } from "../dto/login-dto/login-reply-dto";
 
 describe("AuthService (sessionStorage behavior + login)", () => {
-  const TOKEN_KEY = "ANASELB";
+  const TOKEN_KEY = "TOKEN";
   const routerSpy = { navigate: vi.fn() };
 
   function createFreshService(): AuthService {
