@@ -14,6 +14,8 @@ tags:
     description: Authentication endpoints
   - name: user-management
     description: User management endpoints
+  - name: reservations-managment
+    description: reservations endpoints
 
 paths:
   /api/v1/login:
@@ -52,7 +54,7 @@ paths:
                 $ref: "#/components/schemas/MessageResponse"
         "401":
           description: Unauthorized - missing or invalid token
-#=== USER MANAGMENT ===#
+  #=== USER MANAGMENT ===#
   /api/v1/user/change:
     post:
       tags:
@@ -71,6 +73,23 @@ paths:
           description: Password changed successfully
         "400":
           description: Bad Request - validation failed
+        "401":
+          description: Unauthorized - missing or invalid token
+  #=== RESERVATION MANAGMENT ===#
+  /api/v1/reservation/getplaces:
+    get:
+      tags:
+        - reservations-managment
+      summary: get all parkings status
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: request Successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParkingList"
         "401":
           description: Unauthorized - missing or invalid token
 
@@ -114,6 +133,44 @@ components:
           type: string
           description: token to be used for authenticated requests
           example: "tetrciOiXXCD597082XXsInR5cCI6IkpXVCJ9..."
+    ParkingList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Parking"
+
+    Parking:
+      type: object
+      properties:
+        name:
+          type: string
+        places:
+          type: array
+          items:
+            $ref: "#/components/schemas/Place"
+      required:
+        - name
+        - places
+
+    Place:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: "#/components/schemas/Status"
+      required:
+        - id
+        - title
+        - status
+
+    Status:
+      type: string
+      enum:
+        - available
+        - reserved
+        - unavailable
 
     ChangePasswordRequest:
       type: object
