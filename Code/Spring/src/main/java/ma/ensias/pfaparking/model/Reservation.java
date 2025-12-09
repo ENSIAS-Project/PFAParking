@@ -24,6 +24,10 @@ public class Reservation {
 	private Long id;
 
 	UUID placeId;
+
+	@Builder.Default
+	Boolean forlater = false;
+
 	Integer userId;
 	LocalDateTime reservedAt;
 	LocalDateTime occupiedAt;

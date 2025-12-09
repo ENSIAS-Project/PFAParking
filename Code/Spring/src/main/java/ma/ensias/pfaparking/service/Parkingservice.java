@@ -18,12 +18,16 @@ import ma.ensias.pfaparking.model.Parking;
 import ma.ensias.pfaparking.model.Place;
 import ma.ensias.pfaparking.model.Reservation;
 import ma.ensias.pfaparking.repository.ReservationRepository;
+import ma.ensias.pfaparking.utils.QrCodeUtils;
 
 @Service
 @AllArgsConstructor
 public class Parkingservice {
 
 	private final ReservationRepository reservationRepository;
+
+	private final int ANTICIPATED_BOOKING_DURATION_MIN = 5;
+	private final int BOOKING_DURATION_MIN = 1;
 
 	private List<Parking> parkings;
 	private List<Place> places; // syncService sort it keep it sorted (in fact you do not need to add elements)
@@ -84,11 +88,13 @@ public class Parkingservice {
 	public Optional<ReservationReplyDto> checkCurrentReservationForUser(Integer userId) {
 		Optional<Reservation> r = reservationRepository.findPendingReservation(userId);
 		if (r.isPresent()) {
-			// TODO: add missing data and convert or map data
+			Reservation reservation = r.get();
 			ReservationReplyDto reply = new ReservationReplyDto();
-			reply.setId("TEST ID");
-			reply.setDueDate(LocalDateTime.now().plusMinutes(5));
-			reply.setQrcode("TO BE SET");
+			reply.setId(reservation.getId() + "");
+			reply.setDueDate(reservation.getForlater()
+					? reservation.getReservedAt().plusMinutes(ANTICIPATED_BOOKING_DURATION_MIN)
+					: reservation.getReservedAt().plusMinutes(BOOKING_DURATION_MIN));
+			reply.setQrcode(QrCodeUtils.generateBase64QrCode(reservation.getId().toString()));
 			return Optional.of(reply);
 		} else {
 			return Optional.empty();

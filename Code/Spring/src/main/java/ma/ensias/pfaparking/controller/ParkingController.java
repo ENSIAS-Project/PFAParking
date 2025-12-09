@@ -60,10 +60,10 @@ public class ParkingController {
 		}
 	}
 
-	@PostMapping("/reservelater")
-	public ResponseEntity<Void> reserveLater(@RequestBody String placeId) {
-		// TODO: implement this
-		return ResponseEntity.ok().build();
-	}
+	// @PostMapping("/reservelater")
+	// public ResponseEntity<Void> reserveLater(@RequestBody String placeId) {
+	// // TODO: implement this
+	// return ResponseEntity.ok().build();
+	// }
 
 }
