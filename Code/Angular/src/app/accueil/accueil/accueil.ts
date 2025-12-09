@@ -1,18 +1,16 @@
 import { Component, OnInit } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { CardModule } from "primeng/card";
 import { TagModule } from "primeng/tag";
-import { ProgressBarModule } from "primeng/progressbar";
 import { ButtonModule } from "primeng/button";
 
 interface ParkingInfo {
   id: number;
   name: string;
   location: string;
+  description: string;
   entrances: string[];
   exits: string[];
   totalSpaces: number;
-  availableSpaces: number;
   status: "operationnel" | "maintenance" | "hors-service";
   statusColor:
     | "success"
@@ -27,13 +25,7 @@ interface ParkingInfo {
 @Component({
   selector: "app-dashboard-accueil",
   standalone: true,
-  imports: [
-    CommonModule,
-    CardModule,
-    TagModule,
-    ProgressBarModule,
-    ButtonModule,
-  ],
+  imports: [CommonModule, TagModule, ButtonModule],
   templateUrl: "./accueil.html",
   styleUrls: ["./accueil.css"],
 })
@@ -43,7 +35,11 @@ export class AccueilComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadParkingData();
-    this.userName = localStorage.getItem("userName") || "Utilisateur";
+    try {
+      this.userName = localStorage.getItem("userName") || "Utilisateur";
+    } catch (error) {
+      this.userName = "Utilisateur";
+    }
   }
 
   loadParkingData(): void {
@@ -52,10 +48,11 @@ export class AccueilComponent implements OnInit {
         id: 1,
         name: "Parking Principal",
         location: "Bâtiment A - Rez-de-chaussée",
+        description:
+          "Parking couvert de grande capacité situé au rez-de-chaussée du bâtiment principal. Accessible 24h/24, idéal pour les employés et visiteurs réguliers.",
         entrances: ["Entrée Nord", "Entrée Est"],
         exits: ["Sortie Sud", "Sortie Ouest"],
         totalSpaces: 150,
-        availableSpaces: 42,
         status: "operationnel",
         statusColor: "success",
         statusIcon: "pi-check-circle",
@@ -64,10 +61,11 @@ export class AccueilComponent implements OnInit {
         id: 2,
         name: "Parking Visiteurs",
         location: "Bâtiment B - Niveau -1",
+        description:
+          "Parking souterrain réservé exclusivement aux visiteurs. Éclairage LED moderne et système de vidéosurveillance pour votre sécurité.",
         entrances: ["Entrée Principale"],
         exits: ["Sortie Principale"],
         totalSpaces: 80,
-        availableSpaces: 15,
         status: "operationnel",
         statusColor: "success",
         statusIcon: "pi-check-circle",
@@ -76,10 +74,11 @@ export class AccueilComponent implements OnInit {
         id: 3,
         name: "Parking Sous-sol",
         location: "Bâtiment C - Niveaux -2 et -3",
+        description:
+          "Parking souterrain sur deux niveaux. Actuellement en maintenance pour amélioration du système de ventilation. Réouverture prévue prochainement.",
         entrances: ["Rampe d'accès A", "Rampe d'accès B"],
         exits: ["Rampe sortie A"],
         totalSpaces: 200,
-        availableSpaces: 0,
         status: "maintenance",
         statusColor: "warn",
         statusIcon: "pi-exclamation-triangle",
@@ -88,10 +87,11 @@ export class AccueilComponent implements OnInit {
         id: 4,
         name: "Parking Extérieur",
         location: "Zone Est - Extérieur",
+        description:
+          "Parking extérieur temporairement fermé pour travaux de réaménagement et création de places supplémentaires. Veuillez utiliser les parkings alternatifs.",
         entrances: ["Portail Est"],
         exits: ["Portail Est"],
         totalSpaces: 100,
-        availableSpaces: 0,
         status: "hors-service",
         statusColor: "danger",
         statusIcon: "pi-times-circle",
@@ -106,18 +106,5 @@ export class AccueilComponent implements OnInit {
       "hors-service": "Hors Service",
     };
     return labels[status] || status;
-  }
-
-  getOccupancyRate(parking: ParkingInfo): number {
-    return Math.round(
-      ((parking.totalSpaces - parking.availableSpaces) / parking.totalSpaces) *
-        100
-    );
-  }
-
-  getOccupancyClass(rate: number): string {
-    if (rate >= 90) return "text-red-600";
-    if (rate >= 70) return "text-orange-600";
-    return "text-green-600";
   }
 }

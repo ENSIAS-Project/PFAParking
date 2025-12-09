@@ -107,66 +107,31 @@
   }
 }
 
-::ng-deep .parking-card {
-  border-radius: 12px !important;
-  overflow: hidden !important;
-  transition: all 0.3s ease !important;
-  border: 1px solid #e5e7eb !important;
+.parking-card-simple {
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
 }
 
-::ng-deep .parking-card:hover {
-  transform: translateY(-8px) !important;
-  border-color: #3b82f6 !important;
+.parking-card-simple:hover {
+  transform: translateY(-8px);
+  border-color: #3b82f6;
+  box-shadow: 0 20px 40px rgba(59, 130, 246, 0.2);
 }
 
-::ng-deep .parking-card .p-card-body {
-  padding: 0 !important;
+.card-header {
+  transition: all 0.3s ease;
 }
 
-::ng-deep .parking-card .p-card-content {
-  padding: 1.5rem !important;
+.parking-card-simple:hover .card-header {
+  filter: brightness(1.05);
 }
 
-::ng-deep .parking-card .p-card-footer {
-  padding: 0 1.5rem 1.5rem 1.5rem !important;
-  background: transparent !important;
-}
-
-.card-header-custom {
-  border-radius: 0 !important;
+.card-content {
   position: relative;
-  overflow: hidden;
 }
 
-.card-header-custom::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #60a5fa, #3b82f6, #2563eb);
-}
-
-.status-section,
-.availability-section {
-  transition: background-color 0.3s ease;
-}
-
-.status-section:hover,
-.availability-section:hover {
-  background-color: #f3f4f6;
-}
-
-::ng-deep .p-progressbar {
-  border-radius: 10px !important;
-  overflow: hidden !important;
-  background-color: #e5e7eb !important;
-}
-
-::ng-deep .p-progressbar .p-progressbar-value {
-  background: linear-gradient(90deg, #10b981, #059669) !important;
-  transition: width 1s ease-in-out !important;
+.card-footer {
+  background: linear-gradient(to top, #f9fafb 0%, transparent 100%);
 }
 
 ::ng-deep .p-tag {
@@ -196,23 +161,15 @@
   opacity: 0.5 !important;
 }
 
-.entrances-section,
-.exits-section {
-  padding: 1rem;
-  background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
-  border-radius: 8px;
-  transition: all 0.3s ease;
-}
-
-.entrances-section:hover,
-.exits-section:hover {
-  background: linear-gradient(135deg, #f3f4f6 0%, #f9fafb 100%);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-}
-
 .footer-info {
   border-top: 3px solid #3b82f6;
   animation: fadeIn 0.8s ease-in 0.3s both;
+}
+
+@media (max-width: 1024px) {
+  .parking-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -241,39 +198,17 @@
   transition: transform 0.3s ease, color 0.3s ease;
 }
 
-.parking-card:hover .pi-car {
-  transform: scale(1.2) rotate(5deg);
+.parking-card-simple:hover .pi-check-circle,
+.parking-card-simple:hover .pi-exclamation-triangle,
+.parking-card-simple:hover .pi-times-circle {
+  transform: scale(1.15) rotate(5deg);
 }
 
 .method-card:hover .pi {
   transform: scale(1.15) rotate(-5deg);
 }
 
-@keyframes shine {
-  0% {
-    background-position: -200% center;
-  }
-  100% {
-    background-position: 200% center;
-  }
-}
-
-.parking-card:hover .card-header-custom {
+.parking-card-simple:hover .card-header {
   background-size: 200% auto;
   animation: shine 3s linear infinite;
-}
-
-.text-red-600 {
-  color: #dc2626 !important;
-  font-weight: 700 !important;
-}
-
-.text-orange-600 {
-  color: #ea580c !important;
-  font-weight: 700 !important;
-}
-
-.text-green-600 {
-  color: #16a34a !important;
-  font-weight: 700 !important;
 }

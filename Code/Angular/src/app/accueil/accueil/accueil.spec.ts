@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { AccueilComponent } from "./accueil";
 import { CommonModule } from "@angular/common";
-import { CardModule } from "primeng/card";
 import { TagModule } from "primeng/tag";
-import { ProgressBarModule } from "primeng/progressbar";
 import { ButtonModule } from "primeng/button";
 import { By } from "@angular/platform-browser";
 import { vi } from "vitest";
@@ -13,19 +11,11 @@ describe("AccueilComponent", () => {
   let fixture: ComponentFixture<AccueilComponent>;
 
   beforeEach(async () => {
-    // Clear all mocks before each test
     vi.clearAllMocks();
     vi.restoreAllMocks();
 
     await TestBed.configureTestingModule({
-      imports: [
-        AccueilComponent,
-        CommonModule,
-        CardModule,
-        TagModule,
-        ProgressBarModule,
-        ButtonModule,
-      ],
+      imports: [AccueilComponent, CommonModule, TagModule, ButtonModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AccueilComponent);
@@ -35,7 +25,6 @@ describe("AccueilComponent", () => {
   });
 
   afterEach(() => {
-    // Restore all mocks after each test
     vi.clearAllMocks();
     vi.restoreAllMocks();
   });
@@ -77,6 +66,50 @@ describe("AccueilComponent", () => {
       getItemSpy.mockRestore();
       testFixture.destroy();
     });
+
+    it("should use default userName if localStorage returns null", async () => {
+      const getItemSpy = vi
+        .spyOn(Storage.prototype, "getItem")
+        .mockReturnValue(null);
+
+      const testFixture = TestBed.createComponent(AccueilComponent);
+      const testComponent = testFixture.componentInstance;
+      testFixture.detectChanges();
+      await testFixture.whenStable();
+
+      expect(testComponent.userName).toBe("Utilisateur");
+
+      getItemSpy.mockRestore();
+      testFixture.destroy();
+    });
+
+    it("should handle localStorage errors gracefully", async () => {
+      const getItemSpy = vi
+        .spyOn(Storage.prototype, "getItem")
+        .mockImplementation(() => {
+          throw new Error("localStorage not available");
+        });
+
+      let testFixture: ComponentFixture<AccueilComponent> | undefined;
+      let testComponent: AccueilComponent | undefined;
+
+      expect(() => {
+        testFixture = TestBed.createComponent(AccueilComponent);
+        testComponent = testFixture.componentInstance;
+        testFixture.detectChanges();
+      }).not.toThrow();
+
+      expect(testFixture).toBeDefined();
+      expect(testComponent).toBeDefined();
+
+      if (testFixture && testComponent) {
+        await testFixture.whenStable();
+        expect(testComponent.userName).toBe("Utilisateur");
+        testFixture.destroy();
+      }
+
+      getItemSpy.mockRestore();
+    });
   });
 
   describe("Parking Data Structure", () => {
@@ -91,7 +124,7 @@ describe("AccueilComponent", () => {
       expect(parkingPrincipal.status).toBe("operationnel");
       expect(parkingPrincipal.statusColor).toBe("success");
       expect(parkingPrincipal.totalSpaces).toBe(150);
-      expect(parkingPrincipal.availableSpaces).toBe(42);
+      expect(parkingPrincipal.description).toBeDefined();
     });
 
     it("should have Parking Visiteurs with correct data", () => {
@@ -116,6 +149,14 @@ describe("AccueilComponent", () => {
       expect(parkingExterieur.status).toBe("hors-service");
       expect(parkingExterieur.statusColor).toBe("danger");
       expect(parkingExterieur.statusIcon).toBe("pi-times-circle");
+    });
+
+    it("all parkings should have descriptions", () => {
+      component.parkings.forEach((parking) => {
+        expect(parking.description).toBeDefined();
+        expect(typeof parking.description).toBe("string");
+        expect(parking.description.length).toBeGreaterThan(0);
+      });
     });
 
     it("all parkings should have entrances defined", () => {
@@ -171,122 +212,6 @@ describe("AccueilComponent", () => {
     });
   });
 
-  describe("getOccupancyRate Method", () => {
-    it("should calculate occupancy rate correctly", () => {
-      const parking = {
-        id: 1,
-        name: "Test",
-        location: "Test",
-        entrances: [],
-        exits: [],
-        totalSpaces: 100,
-        availableSpaces: 25,
-        status: "operationnel" as const,
-        statusColor: "success" as const,
-        statusIcon: "pi-check",
-      };
-
-      expect(component.getOccupancyRate(parking)).toBe(75);
-    });
-
-    it("should return 100% for fully occupied parking", () => {
-      const parking = {
-        id: 1,
-        name: "Test",
-        location: "Test",
-        entrances: [],
-        exits: [],
-        totalSpaces: 100,
-        availableSpaces: 0,
-        status: "operationnel" as const,
-        statusColor: "success" as const,
-        statusIcon: "pi-check",
-      };
-
-      expect(component.getOccupancyRate(parking)).toBe(100);
-    });
-
-    it("should return 0% for empty parking", () => {
-      const parking = {
-        id: 1,
-        name: "Test",
-        location: "Test",
-        entrances: [],
-        exits: [],
-        totalSpaces: 100,
-        availableSpaces: 100,
-        status: "operationnel" as const,
-        statusColor: "success" as const,
-        statusIcon: "pi-check",
-      };
-
-      expect(component.getOccupancyRate(parking)).toBe(0);
-    });
-
-    it("should round occupancy rate correctly", () => {
-      const parking = {
-        id: 1,
-        name: "Test",
-        location: "Test",
-        entrances: [],
-        exits: [],
-        totalSpaces: 150,
-        availableSpaces: 42,
-        status: "operationnel" as const,
-        statusColor: "success" as const,
-        statusIcon: "pi-check",
-      };
-
-      // (150 - 42) / 150 = 72%
-      expect(component.getOccupancyRate(parking)).toBe(72);
-    });
-
-    it("should handle decimal rounding properly", () => {
-      const parking = {
-        id: 1,
-        name: "Test",
-        location: "Test",
-        entrances: [],
-        exits: [],
-        totalSpaces: 7,
-        availableSpaces: 2,
-        status: "operationnel" as const,
-        statusColor: "success" as const,
-        statusIcon: "pi-check",
-      };
-
-      // (7 - 2) / 7 = 71.428... should round to 71
-      expect(component.getOccupancyRate(parking)).toBe(71);
-    });
-  });
-
-  describe("getOccupancyClass Method", () => {
-    it("should return text-red-600 for occupancy >= 90%", () => {
-      expect(component.getOccupancyClass(90)).toBe("text-red-600");
-      expect(component.getOccupancyClass(95)).toBe("text-red-600");
-      expect(component.getOccupancyClass(100)).toBe("text-red-600");
-    });
-
-    it("should return text-orange-600 for occupancy between 70% and 89%", () => {
-      expect(component.getOccupancyClass(70)).toBe("text-orange-600");
-      expect(component.getOccupancyClass(80)).toBe("text-orange-600");
-      expect(component.getOccupancyClass(89)).toBe("text-orange-600");
-    });
-
-    it("should return text-green-600 for occupancy < 70%", () => {
-      expect(component.getOccupancyClass(0)).toBe("text-green-600");
-      expect(component.getOccupancyClass(50)).toBe("text-green-600");
-      expect(component.getOccupancyClass(69)).toBe("text-green-600");
-    });
-
-    it("should handle boundary values correctly", () => {
-      expect(component.getOccupancyClass(69)).toBe("text-green-600");
-      expect(component.getOccupancyClass(70)).toBe("text-orange-600");
-      expect(component.getOccupancyClass(89)).toBe("text-orange-600");
-      expect(component.getOccupancyClass(90)).toBe("text-red-600");
-    });
-  });
-
   describe("Template Rendering", () => {
     it("should render the dashboard container", () => {
       const container = fixture.debugElement.query(
@@ -300,12 +225,13 @@ describe("AccueilComponent", () => {
       expect(banner).toBeTruthy();
     });
 
-    it("should display userName in welcome banner", () => {
+    it("should display userName in welcome banner", async () => {
       component.userName = "Marie Martin";
       fixture.detectChanges();
+      await fixture.whenStable();
 
       const banner = fixture.debugElement.query(By.css(".welcome-banner h1"));
-      expect(banner.nativeElement.textContent).toContain("Bienvenue!");
+      expect(banner.nativeElement.textContent).toContain("Marie Martin");
     });
 
     it("should render application info section", () => {
@@ -329,7 +255,9 @@ describe("AccueilComponent", () => {
     });
 
     it("should render correct number of parking cards", () => {
-      const cards = fixture.debugElement.queryAll(By.css("p-card"));
+      const cards = fixture.debugElement.queryAll(
+        By.css(".parking-card-simple")
+      );
       expect(cards.length).toBe(4);
     });
 
@@ -373,107 +301,84 @@ describe("AccueilComponent", () => {
       });
     });
 
+    it("should display all parking descriptions", () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+
+      component.parkings.forEach((parking) => {
+        expect(compiled.textContent).toContain(parking.description);
+      });
+    });
+
     it("should render status tags for each parking", () => {
       const statusTags = fixture.debugElement.queryAll(By.css("p-tag"));
-      // At least 4 status tags (one per parking) + tags for parkings count, entrances, exits
       expect(statusTags.length).toBeGreaterThanOrEqual(4);
     });
 
-    it("should render progress bars for each parking", () => {
-      const progressBars = fixture.debugElement.queryAll(
-        By.css("p-progressbar")
-      );
-      expect(progressBars.length).toBe(4);
-    });
-
-    it("should render entrance sections for each parking", () => {
-      const entrances = fixture.debugElement.queryAll(
-        By.css(".entrances-section")
-      );
-      expect(entrances.length).toBe(4);
-    });
-
-    it("should render exit sections for each parking", () => {
-      const exits = fixture.debugElement.queryAll(By.css(".exits-section"));
-      expect(exits.length).toBe(4);
-    });
-
-    it("should display availability information", () => {
+    it("should display capacity information", () => {
       const compiled = fixture.nativeElement as HTMLElement;
-      expect(compiled.textContent).toContain("Disponibilité");
+      expect(compiled.textContent).toContain("Capacité totale");
+      expect(compiled.textContent).toContain("places");
     });
 
-    it("should display occupancy rates", () => {
+    it("should display entrance and exit counts", () => {
       const compiled = fixture.nativeElement as HTMLElement;
-      expect(compiled.textContent).toContain("Taux d'occupation");
+      expect(compiled.textContent).toContain("Entrées");
+      expect(compiled.textContent).toContain("Sorties");
+      expect(compiled.textContent).toContain("point(s)");
     });
   });
 
   describe("Button States", () => {
-    it('should render "Voir Détails" buttons', () => {
+    it('should render "Voir les détails" buttons', () => {
       const buttons = fixture.debugElement.queryAll(By.css("p-button"));
       expect(buttons.length).toBeGreaterThanOrEqual(4);
     });
 
-    it('should disable "Voir Détails" button for out-of-service parking', () => {
+    it('should disable "Voir les détails" button for out-of-service parking', () => {
       const buttons = fixture.debugElement.queryAll(By.css("p-button"));
       const parkingButtons = buttons.filter((btn) =>
-        btn.nativeElement.textContent?.includes("Voir Détails")
+        btn.nativeElement.textContent?.includes("Voir les détails")
       );
 
-      // The last parking (Extérieur) is out of service
       const lastButton = parkingButtons[parkingButtons.length - 1];
       expect(lastButton.componentInstance.disabled).toBe(true);
     });
 
-    it('should enable "Voir Détails" button for operational parking', () => {
+    it('should enable "Voir les détails" button for operational parking', () => {
       const buttons = fixture.debugElement.queryAll(By.css("p-button"));
       const parkingButtons = buttons.filter((btn) =>
-        btn.nativeElement.textContent?.includes("Voir Détails")
+        btn.nativeElement.textContent?.includes("Voir les détails")
       );
 
-      // First parking (Principal) is operational
       const firstButton = parkingButtons[0];
       expect(firstButton.componentInstance.disabled).toBe(false);
     });
   });
 
   describe("Data Integration", () => {
-    it("should display correct availability for Parking Principal", () => {
-      const parkingPrincipal = component.parkings[0];
+    it("should display correct capacity for each parking", () => {
       const compiled = fixture.nativeElement as HTMLElement;
 
-      expect(compiled.textContent).toContain(
-        parkingPrincipal.availableSpaces.toString()
-      );
-      expect(compiled.textContent).toContain(
-        parkingPrincipal.totalSpaces.toString()
-      );
-    });
-
-    it("should calculate and display occupancy rate", () => {
-      const parkingPrincipal = component.parkings[0];
-      const occupancyRate = component.getOccupancyRate(parkingPrincipal);
-      const compiled = fixture.nativeElement as HTMLElement;
-
-      expect(compiled.textContent).toContain(`${occupancyRate}%`);
-    });
-
-    it("should display entrance tags", () => {
-      const parkingPrincipal = component.parkings[0];
-      const compiled = fixture.nativeElement as HTMLElement;
-
-      parkingPrincipal.entrances.forEach((entrance) => {
-        expect(compiled.textContent).toContain(entrance);
+      component.parkings.forEach((parking) => {
+        expect(compiled.textContent).toContain(parking.totalSpaces.toString());
       });
     });
 
-    it("should display exit tags", () => {
-      const parkingPrincipal = component.parkings[0];
+    it("should display entrance counts", () => {
       const compiled = fixture.nativeElement as HTMLElement;
 
-      parkingPrincipal.exits.forEach((exit) => {
-        expect(compiled.textContent).toContain(exit);
+      component.parkings.forEach((parking) => {
+        expect(compiled.textContent).toContain(
+          parking.entrances.length.toString()
+        );
+      });
+    });
+
+    it("should display exit counts", () => {
+      const compiled = fixture.nativeElement as HTMLElement;
+
+      component.parkings.forEach((parking) => {
+        expect(compiled.textContent).toContain(parking.exits.length.toString());
       });
     });
   });
@@ -490,6 +395,13 @@ describe("AccueilComponent", () => {
 
       expect(classes).toContain("grid");
     });
+
+    it("should have responsive grid columns classes", () => {
+      const grid = fixture.debugElement.query(By.css(".parking-grid"));
+      const classes = grid.nativeElement.className;
+
+      expect(classes).toContain("lg:grid-cols-3");
+    });
   });
 
   describe("Performance Tests", () => {
@@ -501,16 +413,6 @@ describe("AccueilComponent", () => {
       expect(endTime - startTime).toBeLessThan(100);
     });
 
-    it("should calculate all occupancy rates quickly", () => {
-      const startTime = performance.now();
-      component.parkings.forEach((parking) => {
-        component.getOccupancyRate(parking);
-      });
-      const endTime = performance.now();
-
-      expect(endTime - startTime).toBeLessThan(50);
-    });
-
     it("should handle multiple loadParkingData calls", () => {
       const initialLength = component.parkings.length;
 
@@ -519,61 +421,6 @@ describe("AccueilComponent", () => {
       component.loadParkingData();
 
       expect(component.parkings.length).toBe(initialLength);
-    });
-  });
-
-  describe("Edge Cases", () => {
-    it("should handle parking with zero total spaces", () => {
-      const parking = {
-        id: 99,
-        name: "Test",
-        location: "Test",
-        entrances: [],
-        exits: [],
-        totalSpaces: 0,
-        availableSpaces: 0,
-        status: "hors-service" as const,
-        statusColor: "danger" as const,
-        statusIcon: "pi-times",
-      };
-
-      expect(() => component.getOccupancyRate(parking)).not.toThrow();
-    });
-
-    it("should handle negative available spaces gracefully", () => {
-      const parking = {
-        id: 99,
-        name: "Test",
-        location: "Test",
-        entrances: [],
-        exits: [],
-        totalSpaces: 100,
-        availableSpaces: -10,
-        status: "operationnel" as const,
-        statusColor: "success" as const,
-        statusIcon: "pi-check",
-      };
-
-      const rate = component.getOccupancyRate(parking);
-      expect(rate).toBeGreaterThan(100);
-    });
-
-    it("should handle more available spaces than total spaces", () => {
-      const parking = {
-        id: 99,
-        name: "Test",
-        location: "Test",
-        entrances: [],
-        exits: [],
-        totalSpaces: 100,
-        availableSpaces: 150,
-        status: "operationnel" as const,
-        statusColor: "success" as const,
-        statusIcon: "pi-check",
-      };
-
-      const rate = component.getOccupancyRate(parking);
-      expect(rate).toBeLessThan(0);
     });
   });
 
@@ -620,6 +467,42 @@ describe("AccueilComponent", () => {
         (p) => p.status === "hors-service"
       );
       expect(outOfServiceParking?.statusIcon).toBe("pi-times-circle");
+    });
+  });
+
+  describe("Card Header Styling", () => {
+    it("should apply correct background class for operational parking", () => {
+      const cards = fixture.debugElement.queryAll(By.css(".card-header"));
+      const operationalCard = cards[0];
+
+      expect(operationalCard.nativeElement.className).toContain(
+        "from-green-50"
+      );
+      expect(operationalCard.nativeElement.className).toContain(
+        "border-green-500"
+      );
+    });
+
+    it("should apply correct background class for maintenance parking", () => {
+      const cards = fixture.debugElement.queryAll(By.css(".card-header"));
+      const maintenanceCard = cards[2];
+
+      expect(maintenanceCard.nativeElement.className).toContain(
+        "from-orange-50"
+      );
+      expect(maintenanceCard.nativeElement.className).toContain(
+        "border-orange-500"
+      );
+    });
+
+    it("should apply correct background class for out-of-service parking", () => {
+      const cards = fixture.debugElement.queryAll(By.css(".card-header"));
+      const outOfServiceCard = cards[3];
+
+      expect(outOfServiceCard.nativeElement.className).toContain("from-red-50");
+      expect(outOfServiceCard.nativeElement.className).toContain(
+        "border-red-500"
+      );
     });
   });
 });
