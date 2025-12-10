@@ -8,20 +8,19 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.AllArgsConstructor;
 import ma.ensias.pfaparking.dto.loginReplyDto;
 import ma.ensias.pfaparking.dto.loginRequestDto;
 import ma.ensias.pfaparking.service.AuthService;
+
 import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("api/v1")
+@AllArgsConstructor
 public class loginController {
 
 	private final AuthService authService;
-
-	public loginController(AuthService authService) {
-		this.authService = authService;
-	}
 
 	@PostMapping("/login")
 	public ResponseEntity<loginReplyDto> login(@RequestBody loginRequestDto loginDetails) {
@@ -35,5 +34,4 @@ public class loginController {
 		this.authService.logout((String) SecurityContextHolder.getContext().getAuthentication().getCredentials());
 		return ResponseEntity.ok().build();
 	}
-
 }
