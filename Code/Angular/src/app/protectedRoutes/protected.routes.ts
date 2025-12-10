@@ -23,7 +23,7 @@ export const routes: Routes = [
     canActivate: [authGuard],
     component: AccueilComponent,
   },
-   {
+  {
     path: "reservation",
     canActivate: [authGuard],
     component: ReservationComponent,

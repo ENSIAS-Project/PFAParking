@@ -1,6 +1,6 @@
 // parking.model.ts
 
-export type PlaceStatus = 'available' | 'reserved' | 'unavailable';
+export type PlaceStatus = "available" | "reserved" | "unavailable";
 
 export interface Place {
   id: string; // UUID

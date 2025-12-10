@@ -1,23 +1,30 @@
-
 <div class="reservation-container min-h-screen bg-gray-50 p-6">
-  
-  
   <div class="mb-8">
     <h1 class="text-4xl font-bold text-gray-800 mb-2">Réservation de Places</h1>
-    <p class="text-gray-600">Sélectionnez une place disponible dans le parking de votre choix</p>
+    <p class="text-gray-600">
+      Sélectionnez une place disponible dans le parking de votre choix
+    </p>
   </div>
 
-  <div *ngIf="isLoading && parkings.length === 0" class="flex justify-center items-center py-12">
-    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+  <div
+    *ngIf="isLoading && parkings.length === 0"
+    class="flex justify-center items-center py-12"
+  >
+    <div
+      class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
+    ></div>
     <span class="ml-4 text-gray-600">Chargement des parkings...</span>
   </div>
 
-  <div *ngIf="!isLoading && parkings.length === 0" class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center">
+  <div
+    *ngIf="!isLoading && parkings.length === 0"
+    class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 text-center"
+  >
     <i class="pi pi-exclamation-triangle text-4xl text-yellow-600 mb-3"></i>
     <p class="text-gray-700 text-lg font-semibold">Aucun parking disponible</p>
     <p class="text-gray-600 mt-2">Veuillez réessayer plus tard</p>
-    <button 
-      (click)="loadParkings()" 
+    <button
+      (click)="loadParkings()"
       class="mt-4 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
       title="Actualiser la liste des parkings"
     >
@@ -27,19 +34,22 @@
   </div>
 
   <div *ngIf="parkings.length > 0" class="grid grid-cols-1 gap-8">
-    
-    <div *ngFor="let parking of parkings; let parkingIndex = index" class="parking-section bg-white rounded-xl shadow-lg p-8">
-      
+    <div
+      *ngFor="let parking of parkings; let parkingIndex = index"
+      class="parking-section bg-white rounded-xl shadow-lg p-8"
+    >
       <div class="mb-6 pb-4 border-b-2 border-gray-200">
-        <h2 class="text-2xl font-bold text-gray-800 mb-1">{{ parking.name }}</h2>
-        
+        <h2 class="text-2xl font-bold text-gray-800 mb-1">
+          {{ parking.name }}
+        </h2>
+
         <p class="text-gray-600 flex items-center gap-2">
           <i class="pi pi-map-marker text-blue-600"></i>
           {{ parking.location }}
         </p>
-        
+
         <p class="text-sm text-gray-500 mt-2">
-          Disponibles: 
+          Disponibles:
           <span class="font-bold text-green-600">
             {{ getAvailablePlacesCount(parking.places) }}
           </span>
@@ -48,7 +58,6 @@
       </div>
 
       <div class="places-grid grid grid-cols-10 gap-2">
-        
         <button
           *ngFor="let place of parking.places; let placeIndex = index"
           (click)="onPlaceClick(place, parking)"
@@ -58,7 +67,7 @@
           [attr.aria-label]="'Place ' + place.title + ', statut: ' + getPlaceStatusLabel(place.status)"
         >
           <div class="flex flex-col items-center justify-center">
-            <i 
+            <i
               [class]="'pi text-base mb-1 ' + (place.status === 'available' ? 'pi-check' : place.status === 'reserved' ? 'pi-clock' : 'pi-ban')"
               [attr.aria-hidden]="true"
             ></i>
@@ -67,20 +76,33 @@
         </button>
       </div>
 
-     
-      <div class="mt-6 pt-4 border-t border-gray-200 grid grid-cols-3 gap-4 text-sm">
+      <div
+        class="mt-6 pt-4 border-t border-gray-200 grid grid-cols-3 gap-4 text-sm"
+      >
         <div class="flex items-center gap-2">
-          <div class="w-4 h-4 rounded bg-green-500" role="img" aria-label="Couleur disponible"></div>
+          <div
+            class="w-4 h-4 rounded bg-green-500"
+            role="img"
+            aria-label="Couleur disponible"
+          ></div>
           <span class="text-gray-700">Disponible</span>
         </div>
-        
+
         <div class="flex items-center gap-2">
-          <div class="w-4 h-4 rounded bg-yellow-500" role="img" aria-label="Couleur réservée"></div>
+          <div
+            class="w-4 h-4 rounded bg-yellow-500"
+            role="img"
+            aria-label="Couleur réservée"
+          ></div>
           <span class="text-gray-700">Réservée</span>
         </div>
-        
+
         <div class="flex items-center gap-2">
-          <div class="w-4 h-4 rounded bg-red-500" role="img" aria-label="Couleur occupée"></div>
+          <div
+            class="w-4 h-4 rounded bg-red-500"
+            role="img"
+            aria-label="Couleur occupée"
+          ></div>
           <span class="text-gray-700">Occupée</span>
         </div>
       </div>
@@ -98,13 +120,12 @@
     [showHeader]="true"
   >
     <div class="space-y-6">
-      
       <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <p class="text-sm text-gray-600 mb-2">
           <i class="pi pi-building text-blue-600 mr-2"></i>
           <strong>{{ selectedParking?.name }}</strong>
         </p>
-        
+
         <p class="text-sm text-gray-600">
           <i class="pi pi-car text-blue-600 mr-2"></i>
           <strong>{{ selectedPlace?.title }}</strong>
@@ -125,10 +146,15 @@
           [attr.aria-pressed]="reservationType === 'instant'"
         >
           <div class="flex items-start gap-3">
-            <i class="pi pi-bolt text-xl text-blue-600 mt-1" aria-hidden="true"></i>
+            <i
+              class="pi pi-bolt text-xl text-blue-600 mt-1"
+              aria-hidden="true"
+            ></i>
             <div class="text-left">
               <p class="font-bold text-gray-800">Réservation Instantanée</p>
-              <p class="text-sm text-gray-600">Valide 1 heure à partir de maintenant</p>
+              <p class="text-sm text-gray-600">
+                Valide 1 heure à partir de maintenant
+              </p>
             </div>
           </div>
         </button>
@@ -144,7 +170,10 @@
           [attr.aria-pressed]="reservationType === 'later'"
         >
           <div class="flex items-start gap-3">
-            <i class="pi pi-clock text-xl text-green-600 mt-1" aria-hidden="true"></i>
+            <i
+              class="pi pi-clock text-xl text-green-600 mt-1"
+              aria-hidden="true"
+            ></i>
             <div class="text-left">
               <p class="font-bold text-gray-800">Réservation Anticipée</p>
               <p class="text-sm text-gray-600">Réservée dans 5 minutes</p>
@@ -161,7 +190,7 @@
           (click)="closeDialog()"
           styleClass="flex-1"
         ></p-button>
-        
+
         <p-button
           label="Confirmer"
           icon="pi pi-check"
