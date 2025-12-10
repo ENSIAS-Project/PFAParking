@@ -17,7 +17,7 @@ export class AuthService {
   private LOGINURL_FRONTEND = "/login";
   private CHANGE_PASSWORD_URL = "/api/v1/user/change";
   private ADMINURL = "/admin/dashboard";
-  private USERURL = "/user";
+  private USERURL = "/accueil";
   private TOKENNAME: string = "TOKEN";
   private NAMEINDEX: string = "NAME";
   private FNAMEINDEX: string = "FNAME";
