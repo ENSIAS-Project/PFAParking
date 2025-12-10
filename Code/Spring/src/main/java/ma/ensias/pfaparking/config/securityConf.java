@@ -44,9 +44,7 @@ public class securityConf {
 				})
 				.authorizeHttpRequests((auth) -> auth.requestMatchers("/api/v1/login").permitAll()
 						.requestMatchers("/api/v1/**").authenticated().requestMatchers("/**").permitAll())
-				.addFilterBefore(sessionFilter, UsernamePasswordAuthenticationFilter.class); // adding a filter to
-																								// spring security
-																								// filterchain
+				.addFilterBefore(sessionFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
 	}
 

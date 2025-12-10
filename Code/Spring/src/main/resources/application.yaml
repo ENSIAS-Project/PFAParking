@@ -2,4 +2,17 @@ spring:
   application:
     name: pfaparking
   profiles:
-    active: dev
+    active: 
+      - h2
+      - dev
+
+app:
+  parkings:
+    - id: 01
+      title: "Parking Central A"
+      prefix: "A"
+      capacity: 5 # Changed 'places' to 'capacity' for clarity (int -> count)
+    - id: 02
+      title: "Parking South B"
+      prefix: "B"
+      capacity: 7
