@@ -56,7 +56,7 @@ export class AuthService {
 
   logout(): void {
     this.http
-      .post(this.LOGOUTURL, {}, {})
+      .get(this.LOGOUTURL)
       .pipe(
         tap(() => this.onLogOut()), // @anasElb: logged-out from server, now logout from frontend
         catchError((err) => {
