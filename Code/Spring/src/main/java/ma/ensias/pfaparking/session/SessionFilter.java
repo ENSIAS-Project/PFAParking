@@ -39,7 +39,8 @@ public class SessionFilter extends OncePerRequestFilter {
 		}
 
 		// deny if there is no username linked to the sessionId
-		final String username = sessionRegistry.getUsernameforSession(sessionId);
+		final String username = sessionRegistry.getUsernameforSession(sessionId.substring(7)); // @anasELB : substring
+																								// => remove "Bearer "
 		if (username == null) {
 			chain.doFilter(request, response);
 			return;
