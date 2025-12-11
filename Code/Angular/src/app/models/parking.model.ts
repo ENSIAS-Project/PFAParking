@@ -12,7 +12,6 @@ export interface Place {
 export interface Parking {
   id: number;
   name: string;
-  location: string;
   places: Place[];
 }
 

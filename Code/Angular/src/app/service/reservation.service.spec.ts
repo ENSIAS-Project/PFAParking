@@ -1,295 +1,473 @@
-import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { HttpClientTestingModule } from "@angular/common/http/testing";
-import { ReservationComponent } from "./reservation";
-import { ReservationService } from "../../../service/reservation.service";
-import { MessageService } from "primeng/api";
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { of, throwError } from "rxjs";
-import { Parking } from "../../../models/parking.model";
+import { TestBed } from "@angular/core/testing";
+import {
+  HttpClientTestingModule,
+  HttpTestingController,
+} from "@angular/common/http/testing";
+import { ReservationService } from "./reservation.service";
+import {
+  Parking,
+  Place,
+  ReservePlaceRequest,
+  ReservationDetails,
+} from "../models/parking.model";
+import {
+  ParkingReplyDto,
+  ReservationReplyDto,
+} from "../dto/reservation-dto/reservation.dto";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 
-describe("ReservationComponent", () => {
-  let component: ReservationComponent;
-  let fixture: ComponentFixture<ReservationComponent>;
-  let reservationService: ReservationService;
-  let messageService: MessageService;
+describe("ReservationService", () => {
+  let service: ReservationService;
+  let httpMock: HttpTestingController;
+  const apiUrl = "http://localhost:8080/api/v1/reservation";
 
-  const mockParkings: Parking[] = [
+  const mockParkingDtos: ParkingReplyDto[] = [
     {
       id: 1,
-      name: "Parking A",
-      location: "Downtown",
+      name: "Parking Central A",
       places: [
-        { id: "uuid-1", spotNumber: 1, title: "A1", status: "available" },
-        { id: "uuid-2", spotNumber: 2, title: "A2", status: "reserved" },
+        { id: "uuid-1", spotNumber: 1, title: "A-1", status: "AVAILABLE" },
+        { id: "uuid-2", spotNumber: 2, title: "A-2", status: "RESERVED" },
+        { id: "uuid-3", spotNumber: 3, title: "A-3", status: "OCCUPIED" },
       ],
     },
   ];
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [ReservationComponent, HttpClientTestingModule],
-      providers: [ReservationService, MessageService],
-    }).compileComponents();
+  const mockReservationDto: ReservationReplyDto = {
+    id: "reservation-123",
+    dueDate: Date.now() + 3600000,
+    qrcode: "https://example.com/qr.png",
+  };
 
-    fixture = TestBed.createComponent(ReservationComponent);
-    component = fixture.componentInstance;
-    reservationService = TestBed.inject(ReservationService);
-    messageService = TestBed.inject(MessageService);
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [ReservationService],
+    });
+
+    service = TestBed.inject(ReservationService);
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
-  describe("ngOnInit", () => {
-    it("should load parkings on init", () => {
-      const loadParkingsSpy = vi.spyOn(component, "loadParkings");
-      component.ngOnInit();
-      expect(loadParkingsSpy).toHaveBeenCalled();
-    });
+  afterEach(() => {
+    httpMock.verify();
+    localStorage.clear();
+    sessionStorage.clear();
   });
 
-  describe("loadParkings", () => {
-    it("should fetch and display parkings", () => {
-      return new Promise<void>((resolve) => {
-        vi.spyOn(reservationService, "getParkings").mockReturnValue(
-          of(mockParkings)
-        );
-
-        component.loadParkings();
-
-        setTimeout(() => {
-          expect(component.parkings.length).toBe(1);
-          expect(component.parkings[0].name).toBe("Parking A");
-          expect(component.isLoading).toBe(false);
-          resolve();
-        }, 100);
-      });
+  describe("Service Creation", () => {
+    it("should be created", () => {
+      expect(service).toBeTruthy();
     });
 
-    it("should handle 401 error", () => {
-      return new Promise<void>((resolve) => {
-        const error = { status: 401, message: "Unauthorized" };
-        vi.spyOn(reservationService, "getParkings").mockReturnValue(
-          throwError(() => error)
-        );
-
-        const messageServiceSpy = vi.spyOn(messageService, "add");
-        component.loadParkings();
-
-        setTimeout(() => {
-          expect(messageServiceSpy).toHaveBeenCalled();
-          const callArgs = messageServiceSpy.mock.calls[0][0];
-          expect(callArgs.detail).toContain("Session expirée");
-          resolve();
-        }, 100);
-      });
-    });
-
-    it("should handle server error", () => {
-      return new Promise<void>((resolve) => {
-        const error = { status: 0, message: "Network error" };
-        vi.spyOn(reservationService, "getParkings").mockReturnValue(
-          throwError(() => error)
-        );
-
-        const messageServiceSpy = vi.spyOn(messageService, "add");
-        component.loadParkings();
-
-        setTimeout(() => {
-          expect(messageServiceSpy).toHaveBeenCalled();
-          const callArgs = messageServiceSpy.mock.calls[0][0];
-          expect(callArgs.detail).toContain(
-            "Impossible de contacter le serveur"
-          );
-          resolve();
-        }, 100);
-      });
+    it("should initialize activeReservation$ as BehaviorSubject", () => {
+      expect(service.activeReservation$).toBeDefined();
+      expect(service.activeReservation$.value).toBeNull();
     });
   });
 
-  describe("onPlaceClick", () => {
-    it("should open dialog for available place", () => {
-      const availablePlace = mockParkings[0].places[0];
-      const parking = mockParkings[0];
+  describe("getParkings", () => {
+    it("should fetch parkings and map DTOs to model", async () => {
+      const promise = service.getParkings().toPromise();
 
-      component.onPlaceClick(availablePlace, parking);
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      expect(req.request.method).toBe("GET");
+      req.flush(mockParkingDtos);
 
-      expect(component.selectedPlace).toBe(availablePlace);
-      expect(component.selectedParking).toBe(parking);
-      expect(component.isDialogVisible).toBe(true);
-      expect(component.reservationType).toBeNull();
+      const parkings = await promise;
+      expect(parkings).toHaveLength(1);
+      expect(parkings?.[0].name).toBe("Parking Central A");
+      expect(parkings?.[0].places).toHaveLength(3);
     });
 
-    it("should show warning for unavailable place", () => {
-      const unavailablePlace = mockParkings[0].places[1];
-      const parking = mockParkings[0];
+    it("should map AVAILABLE status correctly", async () => {
+      const promise = service.getParkings().toPromise();
 
-      const messageServiceSpy = vi.spyOn(messageService, "add");
-      component.onPlaceClick(unavailablePlace, parking);
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(mockParkingDtos);
 
-      expect(messageServiceSpy).toHaveBeenCalled();
-      const callArgs = messageServiceSpy.mock.calls[0][0];
-      expect(callArgs.detail).toContain("non disponible");
-      expect(component.isDialogVisible).toBe(false);
-    });
-  });
-
-  describe("onReservationTypeSelect", () => {
-    it("should set reservation type to instant", () => {
-      component.onReservationTypeSelect("instant");
-      expect(component.reservationType).toBe("instant");
+      const parkings = await promise;
+      expect(parkings?.[0].places[0].status).toBe("available");
     });
 
-    it("should set reservation type to later", () => {
-      component.onReservationTypeSelect("later");
-      expect(component.reservationType).toBe("later");
-    });
-  });
+    it("should map RESERVED status correctly", async () => {
+      const promise = service.getParkings().toPromise();
 
-  describe("confirmReservation", () => {
-    it("should not proceed without selected place", () => {
-      component.selectedPlace = null;
-      component.confirmReservation();
-      // Should return early without errors
-      expect(component.isLoading).toBe(false);
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(mockParkingDtos);
+
+      const parkings = await promise;
+      expect(parkings?.[0].places[1].status).toBe("reserved");
     });
 
-    it("should warn if reservation type not selected", () => {
-      component.selectedPlace = mockParkings[0].places[0];
-      component.selectedParking = mockParkings[0];
-      component.reservationType = null;
+    it("should map OCCUPIED status to unavailable", async () => {
+      const promise = service.getParkings().toPromise();
 
-      const messageServiceSpy = vi.spyOn(messageService, "add");
-      component.confirmReservation();
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(mockParkingDtos);
 
-      expect(messageServiceSpy).toHaveBeenCalled();
-      const callArgs = messageServiceSpy.mock.calls[0][0];
-      expect(callArgs.detail).toContain("type de réservation");
+      const parkings = await promise;
+      expect(parkings?.[0].places[2].status).toBe("unavailable");
     });
 
-    it("should reserve place immediately", () => {
-      return new Promise<void>((resolve) => {
-        component.selectedPlace = mockParkings[0].places[0];
-        component.selectedParking = mockParkings[0];
-        component.reservationType = "instant";
+    it("should handle 401 authentication error", async () => {
+      const promise = service
+        .getParkings()
+        .toPromise()
+        .catch((e) => e);
 
-        const mockReservation = {
-          id: "res-123",
-          dueDate: Date.now() + 3600000,
-          qrcode: "QR123",
-        };
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush("Unauthorized", { status: 401, statusText: "Unauthorized" });
 
-        vi.spyOn(reservationService, "reservePlace").mockReturnValue(
-          of(mockReservation)
-        );
+      const error = await promise;
+      expect(error.message).toBe("Non authentifié");
+    });
 
-        const messageServiceSpy = vi.spyOn(messageService, "add");
-        const loadParkingsSpy = vi.spyOn(component, "loadParkings");
+    it("should handle generic error", async () => {
+      const promise = service
+        .getParkings()
+        .toPromise()
+        .catch((e) => e);
 
-        component.confirmReservation();
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush("Server Error", { status: 500, statusText: "Server Error" });
 
-        setTimeout(() => {
-          expect(messageServiceSpy).toHaveBeenCalled();
-          const callArgs = messageServiceSpy.mock.calls[0][0];
-          expect(callArgs.summary).toBe("Succès");
-          expect(loadParkingsSpy).toHaveBeenCalled();
-          expect(component.isDialogVisible).toBe(false);
-          resolve();
-        }, 100);
-      });
+      const error = await promise;
+      expect(error.status).toBe(500);
     });
   });
 
-  describe("getReservationTime", () => {
-    it("should return current time for instant reservation", () => {
-      component.reservationType = "instant";
-      const before = Date.now();
-      const time = component.getReservationTime();
-      const after = Date.now();
-
-      expect(time.getTime()).toBeGreaterThanOrEqual(before);
-      expect(time.getTime()).toBeLessThanOrEqual(after);
+  describe("reservePlace", () => {
+    beforeEach(() => {
+      service.setActiveReservation(mockReservationDto as ReservationDetails);
     });
 
-    it("should return future time for later reservation", () => {
-      component.reservationType = "later";
-      const before = Date.now();
-      const time = component.getReservationTime();
+    it("should post reserve request with place ID", async () => {
+      const request: ReservePlaceRequest = { id: "uuid-1" };
+      const promise = service.reservePlace(request).toPromise();
 
-      expect(time.getTime()).toBeGreaterThan(before + 4 * 60000); // At least 4 minutes later
-    });
-  });
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      expect(req.request.method).toBe("POST");
+      expect(req.request.body).toEqual({ id: "uuid-1" });
+      req.flush(null);
 
-  describe("getPlaceStatusClass", () => {
-    it("should return correct class for available status", () => {
-      const result = component.getPlaceStatusClass("available");
-      expect(result).toContain("bg-green-500");
-    });
+      // Handle the checkServerReservation call
+      const detailsReq = httpMock.expectOne(`${apiUrl}/reserve`);
+      detailsReq.flush(mockReservationDto);
 
-    it("should return correct class for reserved status", () => {
-      const result = component.getPlaceStatusClass("reserved");
-      expect(result).toContain("bg-yellow-500");
+      const result = await promise;
+      expect(result?.id).toBe("reservation-123");
     });
 
-    it("should return correct class for unavailable status", () => {
-      const result = component.getPlaceStatusClass("unavailable");
-      expect(result).toContain("bg-red-500");
-    });
-  });
+    it("should handle 409 conflict error", async () => {
+      const request: ReservePlaceRequest = { id: "uuid-1" };
+      const promise = service
+        .reservePlace(request)
+        .toPromise()
+        .catch((e) => e);
 
-  describe("getPlaceStatusLabel", () => {
-    it("should return correct label for available status", () => {
-      const result = component.getPlaceStatusLabel("available");
-      expect(result).toBe("Disponible");
-    });
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      req.flush("Conflict", { status: 409, statusText: "Conflict" });
 
-    it("should return correct label for reserved status", () => {
-      const result = component.getPlaceStatusLabel("reserved");
-      expect(result).toBe("Réservée");
+      const error = await promise;
+      expect(error.message).toBe("Place déjà réservée ou non disponible");
     });
 
-    it("should return correct label for unavailable status", () => {
-      const result = component.getPlaceStatusLabel("unavailable");
-      expect(result).toBe("Occupée");
+    it("should handle generic error on reserve", async () => {
+      const request: ReservePlaceRequest = { id: "uuid-1" };
+      const promise = service
+        .reservePlace(request)
+        .toPromise()
+        .catch((e) => e);
+
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      req.flush("Server Error", { status: 500, statusText: "Server Error" });
+
+      const error = await promise;
+      expect(error.status).toBe(500);
     });
   });
 
-  describe("getAvailablePlacesCount", () => {
-    it("should count available places", () => {
-      const count = component.getAvailablePlacesCount(mockParkings[0].places);
-      expect(count).toBe(1); // Only A1 is available
+  describe("reservePlaceLater", () => {
+    beforeEach(() => {
+      service.setActiveReservation(mockReservationDto as ReservationDetails);
+    });
+
+    it("should call reservePlace with same request", async () => {
+      const request: ReservePlaceRequest = { id: "uuid-1" };
+      const futureDate = new Date(Date.now() + 300000);
+      const promise = service
+        .reservePlaceLater(request, futureDate)
+        .toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      expect(req.request.body).toEqual({ id: "uuid-1" });
+      req.flush(null);
+
+      const detailsReq = httpMock.expectOne(`${apiUrl}/reserve`);
+      detailsReq.flush(mockReservationDto);
+
+      await promise;
+    });
+
+    it("should work with future dates", async () => {
+      const request: ReservePlaceRequest = { id: "uuid-1" };
+      const futureDate = new Date(Date.now() + 86400000);
+      const promise = service
+        .reservePlaceLater(request, futureDate)
+        .toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      req.flush(null);
+
+      const detailsReq = httpMock.expectOne(`${apiUrl}/reserve`);
+      detailsReq.flush(mockReservationDto);
+
+      const result = await promise;
+      expect(result).toEqual(mockReservationDto);
     });
   });
 
-  describe("getPlaceDisplayId", () => {
-    it("should return full ID if starts with letter", () => {
-      const result = component.getPlaceDisplayId("P1");
-      expect(result).toBe("P1");
+  describe("getReservationDetails", () => {
+    it("should fetch reservation details from server", async () => {
+      const promise = service.getReservationDetails().toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      expect(req.request.method).toBe("GET");
+      req.flush(mockReservationDto);
+
+      const reservation = await promise;
+      expect(reservation?.id).toBe("reservation-123");
+      expect(reservation?.dueDate).toBe(mockReservationDto.dueDate);
+      expect(reservation?.qrcode).toBe("https://example.com/qr.png");
     });
 
-    it("should return first 6 chars for long UUID", () => {
-      const longId = "abcdefghijklmnop";
-      const result = component.getPlaceDisplayId(longId);
-      expect(result).toBe("abcdef");
+    it("should set active reservation after fetching", async () => {
+      const promise = service.getReservationDetails().toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      req.flush(mockReservationDto);
+
+      await promise;
+      expect(service.activeReservation$.value).toEqual(mockReservationDto);
     });
 
-    it("should return full ID if short", () => {
-      const shortId = "abc123";
-      const result = component.getPlaceDisplayId(shortId);
-      expect(result).toBe("abc123");
+    it("should handle 404 not found error", async () => {
+      const promise = service
+        .getReservationDetails()
+        .toPromise()
+        .catch((e) => e);
+
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      req.flush("Not Found", { status: 404, statusText: "Not Found" });
+
+      const error = await promise;
+      expect(error.message).toBe("Aucune réservation active");
+    });
+
+    it("should clear active reservation on 404", async () => {
+      service.setActiveReservation(mockReservationDto as ReservationDetails);
+
+      const promise = service
+        .getReservationDetails()
+        .toPromise()
+        .catch((e) => e);
+
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      req.flush("Not Found", { status: 404, statusText: "Not Found" });
+
+      await promise;
+      expect(service.activeReservation$.value).toBeNull();
+      expect(localStorage.getItem("activeReservation")).toBeNull();
+    });
+
+    it("should handle generic error on get details", async () => {
+      const promise = service
+        .getReservationDetails()
+        .toPromise()
+        .catch((e) => e);
+
+      const req = httpMock.expectOne(`${apiUrl}/reserve`);
+      req.flush("Server Error", { status: 500, statusText: "Server Error" });
+
+      const error = await promise;
+      expect(error.status).toBe(500);
     });
   });
 
-  describe("closeDialog", () => {
-    it("should reset dialog state", () => {
-      component.isDialogVisible = true;
-      component.selectedPlace = mockParkings[0].places[0];
-      component.selectedParking = mockParkings[0];
-      component.reservationType = "instant";
+  describe("setActiveReservation", () => {
+    it("should set active reservation in localStorage and BehaviorSubject", () => {
+      const reservation: ReservationDetails = {
+        id: "res-123",
+        dueDate: Date.now() + 3600000,
+        qrcode: "qr-code",
+      };
 
-      component.closeDialog();
+      service.setActiveReservation(reservation);
 
-      expect(component.isDialogVisible).toBe(false);
-      expect(component.selectedPlace).toBeNull();
-      expect(component.selectedParking).toBeNull();
-      expect(component.reservationType).toBeNull();
+      expect(service.activeReservation$.value).toEqual(reservation);
+      expect(localStorage.getItem("activeReservation")).toBe(
+        JSON.stringify(reservation)
+      );
+    });
+
+    it("should update existing active reservation", () => {
+      const reservation1: ReservationDetails = {
+        id: "res-1",
+        dueDate: Date.now() + 3600000,
+        qrcode: "qr-1",
+      };
+
+      const reservation2: ReservationDetails = {
+        id: "res-2",
+        dueDate: Date.now() + 7200000,
+        qrcode: "qr-2",
+      };
+
+      service.setActiveReservation(reservation1);
+      expect(service.activeReservation$.value?.id).toBe("res-1");
+
+      service.setActiveReservation(reservation2);
+      expect(service.activeReservation$.value?.id).toBe("res-2");
+    });
+  });
+
+  describe("clearActiveReservation", () => {
+    it("should clear active reservation from localStorage and BehaviorSubject", () => {
+      const reservation: ReservationDetails = {
+        id: "res-123",
+        dueDate: Date.now() + 3600000,
+        qrcode: "qr-code",
+      };
+
+      service.setActiveReservation(reservation);
+      expect(service.activeReservation$.value).toBeTruthy();
+
+      service.clearActiveReservation();
+
+      expect(service.activeReservation$.value).toBeNull();
+      expect(localStorage.getItem("activeReservation")).toBeNull();
+    });
+  });
+
+  describe("Status Mapping", () => {
+    it("should map AVAILABLE status", async () => {
+      const dtos: ParkingReplyDto[] = [
+        {
+          id: 1,
+          name: "Test",
+          places: [
+            { id: "1", spotNumber: 1, title: "P1", status: "AVAILABLE" },
+          ],
+        },
+      ];
+
+      const promise = service.getParkings().toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(dtos);
+
+      const parkings = await promise;
+      expect(parkings?.[0].places[0].status).toBe("available");
+    });
+
+    it("should map RESERVED status", async () => {
+      const dtos: ParkingReplyDto[] = [
+        {
+          id: 1,
+          name: "Test",
+          places: [{ id: "1", spotNumber: 1, title: "P1", status: "RESERVED" }],
+        },
+      ];
+
+      const promise = service.getParkings().toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(dtos);
+
+      const parkings = await promise;
+      expect(parkings?.[0].places[0].status).toBe("reserved");
+    });
+
+    it("should map UNAVAILABLE status", async () => {
+      const dtos: ParkingReplyDto[] = [
+        {
+          id: 1,
+          name: "Test",
+          places: [
+            { id: "1", spotNumber: 1, title: "P1", status: "UNAVAILABLE" },
+          ],
+        },
+      ];
+
+      const promise = service.getParkings().toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(dtos);
+
+      const parkings = await promise;
+      expect(parkings?.[0].places[0].status).toBe("unavailable");
+    });
+
+    it("should map OCCUPIED status to unavailable", async () => {
+      const dtos: ParkingReplyDto[] = [
+        {
+          id: 1,
+          name: "Test",
+          places: [{ id: "1", spotNumber: 1, title: "P1", status: "OCCUPIED" }],
+        },
+      ];
+
+      const promise = service.getParkings().toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(dtos);
+
+      const parkings = await promise;
+      expect(parkings?.[0].places[0].status).toBe("unavailable");
+    });
+
+    it("should map unknown status to unavailable", async () => {
+      const dtos: ParkingReplyDto[] = [
+        {
+          id: 1,
+          name: "Test",
+          places: [
+            { id: "1", spotNumber: 1, title: "P1", status: "UNKNOWN_STATUS" },
+          ],
+        },
+      ];
+
+      const promise = service.getParkings().toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(dtos);
+
+      const parkings = await promise;
+      expect(parkings?.[0].places[0].status).toBe("unavailable");
+    });
+
+    it("should handle lowercase status values", async () => {
+      const dtos: ParkingReplyDto[] = [
+        {
+          id: 1,
+          name: "Test",
+          places: [
+            { id: "1", spotNumber: 1, title: "P1", status: "available" },
+          ],
+        },
+      ];
+
+      const promise = service.getParkings().toPromise();
+
+      const req = httpMock.expectOne(`${apiUrl}/getplaces`);
+      req.flush(dtos);
+
+      const parkings = await promise;
+      expect(parkings?.[0].places[0].status).toBe("available");
     });
   });
 });

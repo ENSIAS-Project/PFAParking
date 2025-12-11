@@ -11,8 +11,16 @@ app:
     - id: 01
       title: "Parking Central A"
       prefix: "A"
-      capacity: 5 # Changed 'places' to 'capacity' for clarity (int -> count)
+      capacity: 50 # Changed 'places' to 'capacity' for clarity (int -> count)
     - id: 02
       title: "Parking South B"
       prefix: "B"
-      capacity: 7
+      capacity: 70
+    - id: 03
+      title: "Parking East C"
+      prefix: "C"
+      capacity: 60
+    - id: 04
+      title: "Parking West D"
+      prefix: "D"
+      capacity: 80

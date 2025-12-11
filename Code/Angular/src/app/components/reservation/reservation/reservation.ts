@@ -195,13 +195,6 @@ export class ReservationComponent implements OnInit, OnDestroy {
     return places.filter((p) => p.status === "available").length;
   }
 
-  getPlaceDisplayId(placeId: string): string {
-    if (/^[A-Za-z]/.test(placeId)) {
-      return placeId;
-    }
-    return placeId.length > 8 ? placeId.substring(0, 6) : placeId;
-  }
-
   getPlaceStatusClass(status: string): string {
     const statusClasses: { [key: string]: string } = {
       available: "bg-green-500 hover:bg-green-600 cursor-pointer",

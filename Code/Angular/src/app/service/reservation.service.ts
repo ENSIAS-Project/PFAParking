@@ -3,36 +3,17 @@ import { HttpClient } from "@angular/common/http";
 import { Observable, BehaviorSubject, throwError } from "rxjs";
 import { map, catchError, tap } from "rxjs/operators";
 import {
+  ParkingReplyDto,
+  ParkingBookRequest,
+  ReservationReplyDto,
+  PlaceDto,
+} from "../dto/reservation-dto/reservation.dto";
+import {
   Parking,
-  Place,
   PlaceStatus,
-  ReservePlaceRequest,
   ReservationDetails,
+  ReservePlaceRequest,
 } from "../models/parking.model";
-
-interface ParkingReplyDto {
-  id?: number;
-  name: string;
-  location?: string;
-  places: PlaceDto[];
-}
-
-interface PlaceDto {
-  id: string;
-  spotNumber?: number;
-  title: string;
-  status: string;
-}
-
-interface ParkingBookRequest {
-  id: string;
-}
-
-interface ReservationReplyDto {
-  id: string;
-  dueDate: number;
-  qrcode: string;
-}
 
 @Injectable({
   providedIn: "root",
@@ -157,7 +138,6 @@ export class ReservationService {
     return dtos.map((dto, index) => ({
       id: dto.id || index + 1,
       name: dto.name,
-      location: dto.location || "Non spécifié",
       places: dto.places.map((place, placeIndex) => ({
         id: place.id,
         spotNumber: place.spotNumber || placeIndex + 1,
